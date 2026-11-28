@@ -1,0 +1,2526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="BIO131 interactive animal taxonomy and evolutionary exceptions explorer.">
+<title>Animalia | Rule-Breakers Explorer — Photo Edition</title>
+<style>
+/* === 1. THEME & RESPONSIVE LAYOUT CSS === */
+:root{color-scheme:dark;--bg:#08121b;--panel:#101e2b;--surface:#142637;--border:#2b4355;--text:#e5edf4;--muted:#9db2c3;--teal:#5ce0c8;--red:#ff858f;--amber:#f4cc78;--blue:#83bfff;--purple:#c7a8ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);height:100dvh;display:flex;flex-direction:column;overflow:hidden}button,input{font:inherit}button{cursor:pointer;color:var(--text);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:9px 12px;min-height:38px}button:hover,button:focus-visible{border-color:var(--teal)}button:focus-visible,input:focus-visible,a:focus-visible,.node:focus-visible{outline:2px solid var(--teal);outline-offset:3px}button[aria-pressed=true]{background:#204b48;border-color:var(--teal);color:#c3fff3}a{color:#9cdbff;overflow-wrap:anywhere}header{flex:none;border-bottom:1px solid var(--border);padding:13px 20px 10px;background:#0d1a26}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.brand{display:flex;align-items:center;gap:12px}.logo{width:40px;height:40px;border:1px solid #3b776f;border-radius:12px;display:grid;place-items:center;color:var(--teal);font-size:24px}.eyebrow{color:var(--teal);font-size:10px;letter-spacing:2px;font-weight:750}h1{font-size:21px;margin:2px 0;font-weight:720;letter-spacing:-.4px}.sub{font-size:12px;color:var(--muted)}.topbuttons{display:flex;gap:7px;flex-wrap:wrap;align-items:center}.searchline{display:flex;align-items:center;gap:10px;margin:12px 0 9px;position:relative}#search{width:min(460px,100%);background:#08141e;border:1px solid var(--border);color:var(--text);border-radius:8px;padding:10px 12px;min-width:0}#searchstatus{font-size:12px;color:var(--muted)}#suggestions{position:absolute;top:100%;left:0;width:min(460px,100%);z-index:8;background:var(--panel);border:1px solid var(--border);border-radius:8px;max-height:240px;overflow:auto;box-shadow:0 10px 30px #0009}#suggestions button{display:block;width:100%;text-align:left;border:0;border-radius:0;background:transparent}#suggestions button:hover{background:var(--surface)}[hidden]{display:none!important}.pills{display:flex;gap:6px;overflow-x:auto;padding:2px 0 5px;scrollbar-width:thin}.pills button{white-space:nowrap;font-size:12px;border-radius:20px;min-height:30px;padding:6px 11px}main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 370px}.canvas{position:relative;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 50%,#132b38 0%,#09141e 66%)}#tree{width:100%;height:100%;display:block;touch-action:none;user-select:none;cursor:grab}#tree.dragging{cursor:grabbing}.links path{fill:none;stroke:#486578;stroke-width:1.5;vector-effect:non-scaling-stroke;opacity:1;transition:opacity .16s,stroke .16s}.links path.lineage{stroke:var(--teal);stroke-width:2.7;opacity:1}.node{cursor:pointer;transition:opacity .18s}.node text{font-size:var(--leaf-size,16px);fill:#e3edf5;paint-order:stroke;stroke:#09141e;stroke-width:var(--text-outline,4px);stroke-linejoin:round;pointer-events:none}.node .cladeLabel{fill:#a9c5d5;font-size:var(--clade-size,15px);font-weight:650}.node circle{stroke:#0b1720;stroke-width:2;vector-effect:non-scaling-stroke}.node.lineage circle{stroke:var(--teal);stroke-width:2.6}.node.selected circle{stroke:#fff;stroke-width:3}.node.dim,.links path.dim{opacity:.16}.node .hit{fill:transparent;stroke:none}.node .toggleMark{font-size:var(--toggle-size,14px);fill:#08121b;stroke:none;font-weight:900;dominant-baseline:central}.hud{position:absolute;left:14px;top:13px;max-width:calc(100% - 28px);pointer-events:none}.hud strong{display:block;font-size:13px}.hud small{color:var(--muted);font-size:11px}.legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:11px;color:var(--muted);position:absolute;bottom:12px;left:14px;max-width:calc(100% - 100px);background:#0a1723d9;padding:9px;border-radius:8px;pointer-events:none}.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}.viewport{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}.viewport button{min-width:42px;font-size:18px;background:#122433e8}.viewport button:last-child{font-size:12px}#info{background:var(--panel);border-left:1px solid var(--border);padding:18px;overflow:auto;overscroll-behavior:contain;min-height:0}#info h2{font-size:23px;line-height:1.15;margin:5px 0 5px}#info p{font-size:13px;line-height:1.55;margin:7px 0;color:#d4e1eb}#info .sci{font-style:italic;font-size:14px;color:var(--muted)}.breadcrumb{font-size:11px;line-height:1.6;color:var(--muted);margin:12px 0;overflow-wrap:anywhere}.tag{display:inline-block;border:1px solid var(--border);padding:4px 7px;margin:3px 4px 3px 0;border-radius:5px;font-size:10px;font-weight:650;letter-spacing:.1px}.compare{padding:12px;margin:10px 0;background:#132536;border:1px solid #30495c;border-left:3px solid var(--blue);border-radius:8px}.compare.exception{border-left-color:var(--red)}.compare.mechanism{border-left-color:var(--teal)}.compare h3{font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:0 0 6px;color:#b7d2e8}.compare p{margin:0!important}.note{border-top:1px solid var(--border);padding-top:10px;font-size:11px;color:var(--muted);line-height:1.55}.photo{margin:12px 0;background:#0a1722;border:1px solid var(--border);border-radius:10px;overflow:hidden}.photo img{width:100%;max-height:220px;object-fit:contain;display:block;background:#08121b}.photo figcaption{padding:8px 10px;font-size:10px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}.photo .fallback{padding:25px 12px;text-align:center;color:var(--muted);font-size:13px}.quiz .photo img{max-height:240px}.reveal{width:100%;margin-top:10px;color:#c7fff2;border-color:var(--teal)}.info-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}.info-actions button{font-size:12px}.help{font-size:12px;color:var(--muted);line-height:1.6}.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:760px){header{padding:9px 10px 6px}h1{font-size:17px}.logo{width:32px;height:32px}.sub{display:none}.topbuttons button{font-size:11px;padding:6px 8px;min-height:32px}.searchline{margin:8px 0 5px}.searchline #searchstatus{display:none}main{grid-template-columns:1fr;grid-template-rows:minmax(170px,1.15fr) minmax(130px,.85fr)}#info{border-left:0;border-top:1px solid var(--border);padding:13px 15px}#info h2{font-size:20px}.legend{font-size:9px;bottom:6px;left:6px;gap:5px;padding:5px;max-width:calc(100% - 65px)}.hud{left:8px;top:8px}.viewport{right:6px;bottom:6px}.viewport button{min-width:36px;min-height:32px;padding:4px 7px}.pills button{font-size:11px}.photo img{max-height:170px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* Learning-mode interface and progressive label layout */
+.modebar{display:flex;gap:6px;overflow-x:auto;padding:2px 0 6px;scrollbar-width:thin}.modebar button{white-space:nowrap;font-size:12px;min-height:32px;padding:6px 11px}.modebar #present{margin-left:auto}.secondarybar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:4px 0}.secondarybar select,.compare-select{min-width:0;max-width:100%;background:#08141e;border:1px solid var(--border);border-radius:7px;color:var(--text);padding:8px;font:inherit}.secondarybar button{min-height:29px;font-size:11px;padding:4px 8px}#secondarysummary{flex:1}.modepanel h3{margin:12px 0 5px;font-size:14px}.refitem{padding:10px 0;border-top:1px solid var(--border);font-size:12px;line-height:1.5}.refitem .small,.small{font-size:11px;color:var(--muted)}.evidencebar{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}.compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.compare-grid>div{min-width:0;padding:8px;background:#142637;border:1px solid var(--border);border-radius:8px}.compare-grid h3{font-size:13px;overflow-wrap:anywhere}.compare-grid p{overflow-wrap:anywhere}.compare-select{width:100%;margin:5px 0 8px}.mode-actions{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}.mode-actions button{font-size:11px;min-height:30px}.profile-list{display:grid;gap:5px;margin-top:9px}.profile-list button{text-align:left;font-size:12px}.profile-list .small{display:block}.presentation header{padding:8px 16px}.presentation .sub,.presentation .eyebrow,.presentation .legend{display:none}.presentation #info p{font-size:15px}.presentation main{grid-template-columns:minmax(0,1fr) 440px}#quizshield{position:absolute;inset:0;background:#0b1824;z-index:5;display:grid;place-items:center;text-align:center;padding:28px}#quizshield>div{max-width:360px}#quizshield h2{font-size:25px}#quizshield p{color:var(--muted);line-height:1.6}body.quiz-hidden .canvas .hud,body.quiz-hidden .canvas .legend,body.quiz-hidden .canvas .viewport{visibility:hidden}body.quiz-hidden #tree{visibility:hidden}body.quiz-hidden #search{visibility:hidden}body.quiz-hidden #searchstatus{visibility:hidden}body.quiz-hidden #suggestions{display:none!important}.node text.suppressed{visibility:hidden}.refcount{color:var(--teal);font-size:12px}.compare-pair{display:grid;gap:8px}.compare-pair label{font-size:12px;color:var(--muted)}.scope-note{background:#0c1925;padding:10px;border-radius:8px;font-size:12px;color:var(--muted);line-height:1.5}.node .hit{pointer-events:all}.presentation #info h2{font-size:28px}
+@media(max-width:760px){.modebar button{font-size:11px;padding:5px 9px;min-height:30px}.secondarybar{font-size:11px;gap:5px}.secondarybar select{max-width:65%;padding:5px}.secondarybar #secondarysummary{display:none}.presentation main{grid-template-columns:1fr;grid-template-rows:minmax(140px,1fr) minmax(140px,1fr)}.presentation #info p{font-size:13px}.compare-grid{gap:5px}.compare-grid>div{padding:6px}#quizshield{padding:12px}#quizshield h2{font-size:20px}#quizshield p{font-size:12px}.modebar #present{margin-left:0}}
+@media(max-height:570px) and (max-width:760px){body{height:auto;min-height:100dvh;overflow:auto}main{min-height:620px;grid-template-rows:300px 320px}}
+
+/* Online photo galleries */
+.photo-gallery{margin:12px 0 16px}.photo-gallery .photo-stage{min-height:135px;display:grid;place-items:center;background:#07121b}.photo-gallery img{width:100%;max-height:300px;min-height:80px;object-fit:contain}.photo-gallery figcaption strong{display:block;color:#bfe8df;font-size:10px}.photo-gallery figcaption br{display:none}.photo-gallery figcaption a{font-size:10px}.photo-status{padding:6px 9px 0;color:var(--muted);font-size:10px}.photo-tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px;padding:6px}.photo-tools button{font-size:10px;min-height:30px;padding:5px 7px}.photo-count{font-size:10px;color:var(--muted)}.photo-gallery .fallback{min-height:100px;display:grid;place-items:center}.photo-compact .photo-stage{min-height:100px}.photo-compact img{max-height:145px}.photo-compact .photo-tools{justify-content:flex-start}.photo-compact figcaption{padding:7px}.atlas-grid{display:grid;grid-template-columns:1fr;gap:10px}.atlas-cell{background:#112333;border:1px solid var(--border);border-radius:10px;padding:10px}.atlas-cell>button{font-weight:700;width:100%;text-align:left}.atlas-cell .sci{margin:6px 0}.atlas-cell .photo-gallery{margin:6px 0 0}.photo-pair{align-items:start}.photo-pair>div{min-width:0}.quiz .photo-gallery figcaption{display:none!important}.quiz .photo-count,.quiz .photo-status{visibility:hidden}.quiz .photo-gallery .photo-stage{min-height:170px}.photo-gallery .fallback a{display:inline}.photo-gallery button[disabled]{opacity:.45;cursor:default}@media(max-width:760px){.photo-gallery img{max-height:230px}.photo-compact img{max-height:145px}.photo-tools button{min-height:30px}.photo-gallery .photo-stage{min-height:110px}}
+
+</style>
+</head>
+<body>
+<header>
+<div class="top"><div class="brand"><div class="logo" aria-hidden="true">✳</div><div><div class="eyebrow">BIO131 · EVOLUTION LAB / V2</div><h1>Animalia Rule-Breakers</h1><div class="sub">Explore inherited traits, exceptions and evolutionary mechanisms.</div></div></div><div class="topbuttons"><button id="layout" aria-pressed="false">Layout: Radial</button><button id="taxonomy" aria-pressed="false">Taxonomy: Modern</button><button id="quiz" role="switch" aria-checked="false">Quiz: Off</button><button id="expand">Expand all</button><button id="next" hidden>Next challenge</button></div></div>
+<div class="searchline"><label class="sr-only" for="search">Find an organism or clade</label><input id="search" type="search" placeholder="Search common name, species or clade…" autocomplete="off" aria-controls="suggestions"><span id="searchstatus" aria-live="polite"></span><div id="suggestions" hidden></div></div>
+<div class="modebar" id="modebar" aria-label="Learning modes"><button data-mode="explore" aria-pressed="true">Explore</button><button data-mode="lecture" aria-pressed="false">Lecture</button><button data-mode="compare" aria-pressed="false">Compare</button><button data-mode="evidence" aria-pressed="false">Evidence</button><button data-mode="mechanism" aria-pressed="false">Mechanisms</button><button data-mode="photos" aria-pressed="false">Photo Atlas</button><button id="present" aria-pressed="false">Present ⛶</button></div><div id="filters" class="pills" aria-label="Exception categories"></div><div class="secondarybar" id="secondarybar" hidden><label id="secondarylabel" for="secondaryfilter"></label><select id="secondaryfilter"></select><span id="secondarysummary" aria-live="polite"></span><button id="clearfilters">Clear filters</button></div>
+</header>
+<main><section class="canvas" aria-label="Interactive taxonomy tree"><svg id="tree" role="group" aria-label="Taxonomy tree. Tab to a node, then press Enter to activate."><g id="world"><g id="rings"></g><g class="links" id="links"></g><g id="nodes"></g></g></svg><div class="hud"><strong id="stats"></strong><small id="hint">Scroll to zoom · drag to pan · click a branch to fold</small></div><div id="legend" class="legend"></div><div class="viewport"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="reset" aria-label="Reset and fit tree">Fit</button></div>
+<div id="quizshield" hidden><div><span class="eyebrow">DISCOVERY MODE</span><h2>Which animal is it?</h2><p>The tree and search are hidden until you reveal the answer.</p><p>Read the clue and examine the photograph in the species panel.</p></div></div></section><aside id="info" aria-label="Species information" aria-live="polite"></aside></main>
+<script>
+/* === 2. TAXONOMIC & RULE-BREAKER DATASET === */
+const DATA = [
+  {
+    "id": "spongia-officinalis",
+    "common": "Bath sponge",
+    "species": "Spongia officinalis",
+    "path": [
+      "Porifera",
+      "Demospongiae"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Sponges typically filter suspended food using choanocyte-driven water flow.",
+    "trait": "A representative suspension-feeding sponge, not an exception.",
+    "mechanism": "Collar cells create currents and capture particles; the spongin skeleton supports the body.",
+    "research": "Sponge skeletons are studied as biomaterial scaffolds.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          23,
+          24
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "chondrocladia-lyra",
+    "common": "Harp sponge",
+    "species": "Chondrocladia lyra",
+    "path": [
+      "Porifera",
+      "Demospongiae"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Nearly all sponges are suspension feeders (BIO131 taxonomy deck, p. 23).",
+    "clue": "This deep-sea animal catches small crustaceans with hooked skeletal structures rather than relying on suspended food particles.",
+    "trait": "Carnivorous feeding is a departure from typical suspension feeding, but the lecture already says nearly all sponges, not all.",
+    "mechanism": "Deep-sea feeding specialization enables prey capture in low-particle environments; do not assume all cladorhizids lose their aquiferous system.",
+    "research": "Comparative feeding evolution.",
+    "mechanisms": [
+      "Feeding specialization"
+    ],
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          23,
+          24
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "An extraordinary new carnivorous sponge, Chondrocladia lyra",
+        "year": 2012,
+        "url": "https://doi.org/10.1111/ivb.12001",
+        "kind": "Primary study",
+        "scope": "Species description and carnivory"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "hydra-vulgaris",
+    "common": "Hydra",
+    "species": "Hydra vulgaris",
+    "path": [
+      "Cnidaria",
+      "Hydrozoa"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Animals grow, develop and typically senesce.",
+    "clue": "Under laboratory conditions, some populations maintain nearly constant age-specific mortality and fertility.",
+    "trait": "Some laboratory Hydra populations exhibit negligible senescence.",
+    "mechanism": "Continuous stem-cell renewal and tissue turnover maintain the polyp; this is not immunity to death.",
+    "research": "Regeneration and ageing research.",
+    "mechanisms": [
+      "Regeneration & plasticity"
+    ],
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          4,
+          26
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Constant mortality and fertility over age in Hydra",
+        "year": 2015,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/26644561/",
+        "kind": "Primary study",
+        "scope": "Laboratory cohorts; not invulnerability"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "actinia-equina",
+    "common": "Beadlet anemone",
+    "species": "Actinia equina",
+    "path": [
+      "Cnidaria",
+      "Anthozoa"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Cnidarians have a gastrovascular cavity and may exist only as polyps (taxonomy deck, p. 26).",
+    "trait": "A standard polyp exemplar.",
+    "mechanism": "Tentacles with cnidocytes capture prey; gastrovascular digestion distributes nutrients.",
+    "research": "Venom and ion-channel research.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          26
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "aurelia-aurita",
+    "common": "Moon jelly",
+    "species": "Aurelia aurita",
+    "path": [
+      "Cnidaria",
+      "Scyphozoa"
+    ],
+    "status": "standard",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Cnidarian life cycles may include polyp and medusa stages.",
+    "trait": "Typical medusa exemplar.",
+    "mechanism": "Alternation of benthic polyp and pelagic medusa supports dispersal and reproduction.",
+    "research": "Developmental biology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          26
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "turritopsis-dohrnii",
+    "common": "Immortal jellyfish",
+    "species": "Turritopsis dohrnii",
+    "path": [
+      "Cnidaria",
+      "Hydrozoa"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Adult medusae generally proceed toward reproduction and death.",
+    "trait": "Under some conditions medusae revert to a polyp-producing stage.",
+    "mechanism": "Reverse development involves cellular reprogramming; animals can still die from predation or disease.",
+    "research": "Research on cellular plasticity and ageing.",
+    "mechanisms": [
+      "Regeneration & plasticity",
+      "Developmental timing"
+    ],
+    "clue": "After reaching a reproductive stage, this animal can reverse development and return to an earlier attached stage.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          26
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Comparative genomics of mortal and immortal cnidarians unveils novel keys behind rejuvenation",
+        "year": 2022,
+        "url": "https://doi.org/10.1073/pnas.2118763119",
+        "kind": "Primary study",
+        "scope": "Genomics and reverse development"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "henneguya-salminicola",
+    "common": "Henneguya parasite",
+    "species": "Henneguya salminicola",
+    "path": [
+      "Cnidaria",
+      "Myxozoa"
+    ],
+    "status": "exception",
+    "categories": [
+      "Metabolism & Thermoregulation",
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Typical animal cells have mitochondria with mitochondrial genomes supporting aerobic respiration.",
+    "trait": "This highly reduced parasite lacks a mitochondrial genome and conventional aerobic mitochondrial respiration.",
+    "mechanism": "Myxozoans are highly reduced parasitic cnidarians; reductive evolution during parasitism eliminated the mitochondrial genome and conventional aerobic respiration, though mitochondrion-related organelles persist and details of energy metabolism remain under investigation.",
+    "research": "Extreme organelle reduction. DOI: 10.1073/pnas.1909907117",
+    "mechanisms": [
+      "Secondary loss",
+      "Symbiosis & parasitism"
+    ],
+    "clue": "This microscopic parasite lacks a mitochondrial genome and conventional aerobic mitochondrial respiration.",
+    "course": [
+      {
+        "deck": "Cell biology deck",
+        "pages": [
+          62,
+          71
+        ],
+        "type": "Supplementary cell-biology context"
+      }
+    ],
+    "sources": [
+      {
+        "title": "A cnidarian parasite of salmon (Myxozoa: Henneguya) lacks a mitochondrial genome",
+        "year": 2020,
+        "url": "https://doi.org/10.1073/pnas.1909907117",
+        "kind": "Primary study",
+        "scope": "Mitochondrial genome loss and aerobic respiration"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "schmidtea-mediterranea",
+    "common": "Planarian",
+    "species": "Schmidtea mediterranea",
+    "path": [
+      "Platyhelminthes",
+      "Rhabditophora"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Flatworms are bilateral acoelomates with a relatively simple body plan.",
+    "trait": "Can regenerate entire body regions from small fragments.",
+    "mechanism": "Pluripotent neoblasts and positional signals coordinate regeneration.",
+    "research": "Stem-cell and regeneration research.",
+    "mechanisms": [
+      "Regeneration & plasticity"
+    ],
+    "clue": "Adult stem cells can rebuild whole body regions after injury or fragmentation.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          28
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Clonogenic neoblasts are pluripotent adult stem cells that underlie planarian regeneration",
+        "year": 2011,
+        "url": "https://doi.org/10.1126/science.1203983",
+        "kind": "Primary study",
+        "scope": "Neoblast pluripotency"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "taenia-solium",
+    "common": "Pork tapeworm",
+    "species": "Taenia solium",
+    "path": [
+      "Platyhelminthes",
+      "Cestoda"
+    ],
+    "status": "acknowledged",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Many flatworms have a gastrovascular cavity (taxonomy deck, p. 28).",
+    "clue": "This internal parasite has no mouth or digestive tract and absorbs nutrients across its surface.",
+    "trait": "Tapeworms lack a digestive system, an exception explicitly mentioned in the lecture.",
+    "mechanism": "Nutrients are absorbed through a specialized tegument; digestive organs were secondarily lost in parasitic evolution.",
+    "research": "Parasite physiology and drug-target research.",
+    "mechanisms": [
+      "Secondary loss",
+      "Symbiosis & parasitism"
+    ],
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          28
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "cornu-aspersum",
+    "common": "Garden snail",
+    "species": "Cornu aspersum",
+    "path": [
+      "Mollusca",
+      "Gastropoda"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Typical mollusks have mantle, visceral mass and muscular foot.",
+    "trait": "Representative shelled terrestrial gastropod.",
+    "mechanism": "Mantle secretes calcium carbonate shell; foot provides locomotion.",
+    "research": "Mucus biomaterials research.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          30,
+          31
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "mytilus-edulis",
+    "common": "Blue mussel",
+    "species": "Mytilus edulis",
+    "path": [
+      "Mollusca",
+      "Bivalvia"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Many mollusks have a radula, but bivalves lack it.",
+    "trait": "Representative bivalve, not a contradiction of the qualified rule.",
+    "mechanism": "Filter feeding via gills replaces radular feeding; byssus attaches the animal to surfaces.",
+    "research": "Wet-adhesive proteins inspire materials design.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          30,
+          31
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "elysia-chlorotica",
+    "common": "Eastern emerald elysia",
+    "species": "Elysia chlorotica",
+    "path": [
+      "Mollusca",
+      "Gastropoda"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Animal cells do not normally contain endogenous chloroplasts (cell biology context).",
+    "trait": "Retains functional algal chloroplasts acquired through feeding.",
+    "mechanism": "Kleptoplasty: plastids persist in digestive cells. This is not an inherited animal chloroplast or proof of complete autotrophy.",
+    "research": "Organelle retention and photosymbiosis research.",
+    "mechanisms": [
+      "Symbiosis & parasitism"
+    ],
+    "clue": "This animal retains functioning photosynthetic organelles taken from its food.",
+    "course": [
+      {
+        "deck": "Cell biology deck",
+        "pages": [
+          64,
+          71
+        ],
+        "type": "Supplementary cell-biology context"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The making of a photosynthetic animal",
+        "year": 2011,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/21177950/",
+        "kind": "Review",
+        "scope": "Kleptoplasty; not proof of inherited plastids or full autotrophy"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "octopus-vulgaris",
+    "common": "Common octopus",
+    "species": "Octopus vulgaris",
+    "path": [
+      "Mollusca",
+      "Cephalopoda"
+    ],
+    "status": "acknowledged",
+    "categories": [
+      "Metabolism & Thermoregulation",
+      "Nervous & Sensory Systems",
+      "Convergent Evolution"
+    ],
+    "rule": "Most mollusks have open circulation; cephalopods are a recognized exception.",
+    "trait": "Closed circulatory system with three hearts; sophisticated distributed nervous system and camera-type eyes.",
+    "mechanism": "High oxygen demands and active predation favor efficient circulation; camera eyes evolved independently of vertebrate eyes.",
+    "research": "Comparative neurobiology and soft robotics research.",
+    "mechanisms": [
+      "Convergent evolution",
+      "Physiological adaptation"
+    ],
+    "clue": "Three hearts and a closed blood vascular system support active predation; its camera-type eyes evolved independently of ours.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          30,
+          31
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Superphylum Lophotrochozoa: Mollusks and Annelids",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-4-superphylum-lophotrochozoa-mollusks-and-annelids",
+        "kind": "Textbook",
+        "scope": "Clade-level anatomy; not a species-specific eye study"
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "lumbricus-terrestris",
+    "common": "Earthworm",
+    "species": "Lumbricus terrestris",
+    "path": [
+      "Annelida",
+      "Clitellata"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Annelids typically have segmented bodies and closed circulation (taxonomy deck, p. 32).",
+    "trait": "Standard annelid example.",
+    "mechanism": "Repeated body compartments support burrowing; vessels transport blood.",
+    "research": "Soil ecology and ecotoxicology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          32
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "riftia-pachyptila",
+    "common": "Giant tube worm",
+    "species": "Riftia pachyptila",
+    "path": [
+      "Annelida",
+      "Polychaeta"
+    ],
+    "status": "exception",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Annelids are often described as having a complete digestive system (taxonomy deck, p. 32).",
+    "trait": "Adults lack mouth and gut.",
+    "mechanism": "Sulfur-oxidizing bacterial symbionts in the trophosome supply organic nutrients; digestive tract lost during development.",
+    "research": "Chemosynthetic symbiosis.",
+    "mechanisms": [
+      "Secondary loss",
+      "Symbiosis & parasitism"
+    ],
+    "clue": "As an adult, it lacks both mouth and gut and depends on sulfur-oxidizing bacterial partners.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          32
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Prokaryotic cells in the hydrothermal vent tube worm Riftia pachyptila",
+        "year": 1981,
+        "url": "https://doi.org/10.1126/science.213.4505.340",
+        "kind": "Primary study",
+        "scope": "Bacterial symbiosis"
+      },
+      {
+        "title": "Chemoautotrophic potential of the hydrothermal vent tube worm",
+        "year": 1981,
+        "url": "https://doi.org/10.1126/science.213.4505.336",
+        "kind": "Primary study",
+        "scope": "Biochemical evidence of chemoautotrophy"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "bonellia-viridis",
+    "common": "Spoon worm",
+    "species": "Bonellia viridis",
+    "path": [
+      "Annelida",
+      "Echiura"
+    ],
+    "status": "exception",
+    "categories": [
+      "Symmetry & Body Plan",
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "The lecture states all annelids have segmented bodies (taxonomy deck, p. 32).",
+    "trait": "Adults lack obvious serial external segmentation; males are extremely dwarfed.",
+    "mechanism": "Molecular phylogeny nests echiurans within annelids; adult segmentation was secondarily reduced. Environmental cues influence sex differentiation.",
+    "research": "Body-plan evolution and sex determination.",
+    "mechanisms": [
+      "Secondary loss",
+      "Reproductive adaptation"
+    ],
+    "clue": "Adults have lost obvious serial body segmentation, and males can be extremely small compared with females.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          32,
+          33
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Annelid phylogeny and the status of Sipuncula and Echiura",
+        "year": 2007,
+        "url": "https://doi.org/10.1186/1471-2148-7-57",
+        "kind": "Primary study",
+        "scope": "Secondary segmentation loss at clade level"
+      },
+      {
+        "title": "Molecular phylogeny of echiuran worms reveals evolutionary pattern of feeding mode and sexual dimorphism",
+        "year": 2013,
+        "url": "https://doi.org/10.1371/journal.pone.0056809",
+        "kind": "Primary study",
+        "scope": "Clade relationships and sexual dimorphism"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "ascaris-lumbricoides",
+    "common": "Human roundworm",
+    "species": "Ascaris lumbricoides",
+    "path": [
+      "Nematoda",
+      "Chromadorea"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Nematodes have cylindrical bodies with tough cuticles (taxonomy deck, p. 35).",
+    "trait": "Representative parasitic roundworm.",
+    "mechanism": "Cuticle protects the body and is periodically molted.",
+    "research": "Anthelmintic research.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          34,
+          35
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "caenorhabditis-elegans",
+    "common": "C. elegans",
+    "species": "Caenorhabditis elegans",
+    "path": [
+      "Nematoda",
+      "Chromadorea"
+    ],
+    "status": "standard",
+    "categories": [
+      "Nervous & Sensory Systems",
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Nematodes have a cuticle and cylindrical body; many are free-living.",
+    "trait": "Standard body plan; self-fertile hermaphrodites and males provide a useful reproductive model.",
+    "mechanism": "Defined cell lineages and genetically tractable development make it a model organism.",
+    "research": "Genetics, connectomics and ageing.",
+    "mechanisms": [
+      "Reproductive adaptation"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          34,
+          35
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "carcinus-maenas",
+    "common": "Shore crab",
+    "species": "Carcinus maenas",
+    "path": [
+      "Arthropoda",
+      "Crustacea",
+      "Malacostraca"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Arthropods have segmented bodies, jointed appendages and exoskeletons (taxonomy deck, p. 36).",
+    "trait": "Standard crustacean exemplar.",
+    "mechanism": "Molting permits growth; specialized appendages aid movement and feeding.",
+    "research": "Invasion ecology and physiology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          36,
+          37
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "locusta-migratoria",
+    "common": "Migratory locust",
+    "species": "Locusta migratoria",
+    "path": [
+      "Arthropoda",
+      "Hexapoda",
+      "Insecta"
+    ],
+    "status": "standard",
+    "categories": [
+      "Nervous & Sensory Systems"
+    ],
+    "rule": "Arthropods have well-developed sensory systems and jointed appendages.",
+    "trait": "Standard insect exemplar with density-dependent behavioral phases.",
+    "mechanism": "Sensory and endocrine pathways regulate behavioral and physiological plasticity.",
+    "research": "Swarm biology and neurobiology.",
+    "mechanisms": [
+      "Regeneration & plasticity"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          36,
+          37
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "acyrthosiphon-pisum",
+    "common": "Pea aphid",
+    "species": "Acyrthosiphon pisum",
+    "path": [
+      "Arthropoda",
+      "Hexapoda",
+      "Insecta"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation",
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Animals depend on external nutritional resources.",
+    "trait": "Obligate Buchnera symbionts supply essential amino acids; populations can reproduce parthenogenetically.",
+    "mechanism": "Long-term metabolic integration and seasonal reproductive plasticity support survival on phloem sap.",
+    "research": "Host–microbe metabolic integration.",
+    "mechanisms": [
+      "Symbiosis & parasitism",
+      "Reproductive adaptation"
+    ],
+    "clue": "Bacterial partners provide essential amino acids missing from its sap-based diet; reproduction can be parthenogenetic.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          36,
+          37
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "cryptocercus-punctulatus",
+    "common": "Wood cockroach",
+    "species": "Cryptocercus punctulatus",
+    "path": [
+      "Arthropoda",
+      "Hexapoda",
+      "Insecta"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Reproduction & Life Cycle",
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Cockroaches are often introduced as solitary insects.",
+    "trait": "Subsocial family groups and gut symbionts facilitate wood feeding.",
+    "mechanism": "Parental transfer of symbionts and shared ecology illuminate termite origins; this is not an absolute course-rule violation.",
+    "research": "Social evolution and symbiosis.",
+    "mechanisms": [
+      "Symbiosis & parasitism",
+      "Reproductive adaptation"
+    ],
+    "clue": "Family groups transmit gut symbionts between generations, supporting a wood-based diet.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          36,
+          37
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Invertebrates",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-introduction",
+        "kind": "Textbook background",
+        "scope": "General clade context only; does not verify the species-specific claim."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "ramazzottius-varieornatus",
+    "common": "Tardigrade",
+    "species": "Ramazzottius varieornatus",
+    "path": [
+      "Tardigrada",
+      "Eutardigrada"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Active animals require water and are vulnerable to severe stress.",
+    "trait": "Can survive severe desiccation and other stresses; Dsup protects chromatin in experimental systems.",
+    "mechanism": "Anhydrobiosis and protective proteins reduce damage; tolerance is conditional, not invulnerability.",
+    "research": "Experimental DNA protection. DOI: 10.1038/ncomms12808",
+    "mechanisms": [
+      "Physiological adaptation"
+    ],
+    "clue": "In a dehydrated state it tolerates extreme stress; one of its proteins protects chromatin in experimental cells.",
+    "course": [
+      {
+        "deck": "Supplementary research",
+        "pages": [],
+        "type": "Not directly mapped to an accessible slide"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Extremotolerant tardigrade genome and improved radiotolerance of human cultured cells by tardigrade-unique protein",
+        "year": 2016,
+        "url": "https://doi.org/10.1038/ncomms12808",
+        "kind": "Primary study",
+        "scope": "Dsup; experimental cell results, not clinical treatment"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "adineta-vaga",
+    "common": "Bdelloid rotifer",
+    "species": "Adineta vaga",
+    "path": [
+      "Rotifera",
+      "Bdelloidea"
+    ],
+    "status": "disputed",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Sexual reproduction generates genetic variation in many animals.",
+    "trait": "Conventional males have not been observed; genomic recombination does not establish sexual mating or prove absolute ancient clonality.",
+    "mechanism": "Homologous recombination can occur without demonstrated mating; reproductive mechanisms and the history of genetic exchange remain topics of study.",
+    "research": "Evolution of recombination and DNA repair.",
+    "mechanisms": [
+      "Reproductive adaptation"
+    ],
+    "clue": "No conventional males have been observed, yet genomic recombination complicates the simple story of strictly clonal reproduction.",
+    "course": [
+      {
+        "deck": "Supplementary research",
+        "pages": [],
+        "type": "Not directly mapped to an accessible slide"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Chromosome-level genome assembly reveals homologous chromosomes and recombination in asexual rotifer Adineta vaga",
+        "year": 2021,
+        "url": "https://doi.org/10.1126/sciadv.abg4216",
+        "kind": "Primary study",
+        "scope": "Recombination does not itself demonstrate mating"
+      }
+    ],
+    "evidence": "Debated interpretation"
+  },
+  {
+    "id": "spinoloricus-cinziae",
+    "common": "Anaerobic loriciferan",
+    "species": "Spinoloricus cinziae",
+    "path": [
+      "Loricifera",
+      "Nanaloricida"
+    ],
+    "status": "disputed",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Animals are generally taught as oxygen dependent.",
+    "trait": "Reported from permanently anoxic hypersaline sediments; interpretation of obligate anaerobiosis requires caution.",
+    "mechanism": "Mitochondrion-related structures and anoxic habitat suggest unusual metabolism, but the evidence is not a universal settled conclusion.",
+    "research": "Extreme-environment biology. DOI: 10.1186/1741-7007-8-30",
+    "mechanisms": [
+      "Physiological adaptation"
+    ],
+    "clue": "Specimens were reported from permanently anoxic sediments, but whether their entire life cycle occurs there remains debated.",
+    "course": [
+      {
+        "deck": "Supplementary research",
+        "pages": [],
+        "type": "Not directly mapped to an accessible slide"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The first metazoa living in permanently anoxic conditions",
+        "year": 2010,
+        "url": "https://doi.org/10.1186/1741-7007-8-30",
+        "kind": "Primary study (debated interpretation)",
+        "scope": "Original report; not independent confirmation of obligate anaerobiosis"
+      }
+    ],
+    "evidence": "Debated interpretation"
+  },
+  {
+    "id": "saccoglossus-kowalevskii",
+    "common": "Acorn worm",
+    "species": "Saccoglossus kowalevskii",
+    "path": [
+      "Hemichordata",
+      "Enteropneusta"
+    ],
+    "status": "correction",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Older schemes associated hemichordates with chordates.",
+    "trait": "Hemichordata is outside Chordata; stomochord is not a chordate notochord.",
+    "mechanism": "Molecular and developmental evidence places hemichordates with echinoderms in Ambulacraria.",
+    "research": "Comparative evolutionary development.",
+    "mechanisms": [
+      "Taxonomic revision"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Supplementary research",
+        "pages": [],
+        "type": "Not directly mapped to an accessible slide"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Deuterostome phylogeny reveals monophyletic chordates and the new phylum Xenoturbellida",
+        "year": 2006,
+        "url": "https://doi.org/10.1038/nature05241",
+        "kind": "Primary study",
+        "scope": "Supports Ambulacraria; deeper relationships remain research questions"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "asterias-rubens",
+    "common": "Common starfish",
+    "species": "Asterias rubens",
+    "path": [
+      "Echinodermata",
+      "Asteroidea"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Bilaterians are typically characterized by bilateral body symmetry, whereas radial symmetry is emphasized in basal phyla such as Cnidaria.",
+    "trait": "Adult sea stars display secondary pentaradial (five-part radial) symmetry, yet develop from bilaterally symmetrical swimming larvae.",
+    "mechanism": "During metamorphosis, a bilaterally symmetrical bipinnaria/brachiolaria larva undergoes radical developmental remodeling into a pentaradial adult; embryology and phylogenomics confirm placement inside Bilateria and Deuterostomia.",
+    "research": "Evo-devo axial patterning of pentaradial body plans and tissue regeneration.",
+    "mechanisms": [
+      "Developmental timing",
+      "Regeneration & plasticity"
+    ],
+    "clue": "I belong to Bilateria and begin life as a bilaterally symmetrical swimming larva, yet as a benthic adult I remodel my body plan into five-part radial symmetry.",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          23,
+          24
+        ],
+        "type": "Related course concept"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Superphylum Deuterostomia (Echinodermata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/28-5-superphylum-deuterostomia",
+        "kind": "Textbook background",
+        "scope": "Phylum-level echinoderm pentaradial symmetry and larval development."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "branchiostoma-lanceolatum",
+    "common": "European lancelet",
+    "species": "Branchiostoma lanceolatum",
+    "path": [
+      "Chordata",
+      "Cephalochordata"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Chordates possess a notochord and dorsal tubular nerve cord at some stage.",
+    "trait": "Retains classic chordate traits in adulthood.",
+    "mechanism": "Axial notochord supports swimming and persists throughout life.",
+    "research": "Comparative chordate genomics.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "ciona-intestinalis",
+    "common": "Sea squirt",
+    "species": "Ciona intestinalis",
+    "path": [
+      "Chordata",
+      "Tunicata",
+      "Ascidiacea"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Symmetry & Body Plan",
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Chordate characters occur at least at some developmental stage.",
+    "trait": "Larva has chordate traits; adult loses tail and notochord. Its tunic contains cellulose, not a plant cell wall.",
+    "mechanism": "Metamorphosis remodels the swimming larva into a sessile filter feeder; tunicate cellulose synthesis has an evolutionary microbial origin.",
+    "research": "Evo-devo and cellulose biosynthesis.",
+    "mechanisms": [
+      "Secondary loss",
+      "Developmental timing"
+    ],
+    "clue": "A swimming larva loses its axial support and tail during metamorphosis; adults produce a cellulose-containing external covering.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Tunicates and not cephalochordates are the closest living relatives of vertebrates",
+        "year": 2006,
+        "url": "https://doi.org/10.1038/nature04336",
+        "kind": "Primary study",
+        "scope": "Phylogenetic placement only, not cellulose or metamorphosis"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "lampetra-fluviatilis",
+    "common": "River lamprey",
+    "species": "Lampetra fluviatilis",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Cyclostomata",
+      "Petromyzontida"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Vertebrate descriptions often emphasize vertebral elements replacing the notochord.",
+    "trait": "A prominent notochord persists in adults.",
+    "mechanism": "Jawless vertebrates retain ancestral axial support with rudimentary vertebral elements.",
+    "research": "Comparative vertebrate development.",
+    "mechanisms": [
+      "Ancestral retention"
+    ],
+    "clue": "A prominent notochord persists throughout adult life despite the development of rudimentary vertebral structures.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "eptatretus-burgeri",
+    "common": "Hagfish",
+    "species": "Eptatretus burgeri",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Cyclostomata",
+      "Myxini"
+    ],
+    "status": "correction",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Older accounts may describe hagfish as lacking vertebrae entirely.",
+    "trait": "Rudimentary vertebral elements occur; notochord persists.",
+    "mechanism": "Developmental and molecular evidence supports cyclostome monophyly and vertebral reduction.",
+    "research": "Vertebrate origins.",
+    "mechanisms": [
+      "Secondary loss",
+      "Taxonomic revision"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Identification of vertebra-like elements and their possible differentiation from sclerotomes in the hagfish",
+        "year": 2011,
+        "url": "https://doi.org/10.1038/ncomms1355",
+        "kind": "Primary study",
+        "scope": "Vertebra-like cartilages in Eptatretus burgeri"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "scyliorhinus-canicula",
+    "common": "Small-spotted catshark",
+    "species": "Scyliorhinus canicula",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Chondrichthyes"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Cartilaginous fishes have jaws and a largely cartilaginous endoskeleton.",
+    "trait": "Standard cartilaginous fish exemplar.",
+    "mechanism": "Mineralized cartilage supports the body; jaws and paired fins characterize jawed vertebrates.",
+    "research": "Developmental biology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "acipenser-sturio",
+    "common": "European sturgeon",
+    "species": "Acipenser sturio",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Actinopterygii"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Bony vertebrates are commonly described as having ossified skeletons.",
+    "clue": "Substantial cartilage and a prominent notochord persist into adulthood rather than a fully ossified skeleton.",
+    "trait": "Sturgeons retain substantial cartilage and a prominent notochord.",
+    "mechanism": "Evolutionary modification of skeletal mineralization within the ray-finned fish lineage.",
+    "research": "Skeletal evolution.",
+    "mechanisms": [
+      "Physiological adaptation"
+    ],
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "perca-fluviatilis",
+    "common": "European perch",
+    "species": "Perca fluviatilis",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Actinopterygii"
+    ],
+    "status": "standard",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Typical ray-finned fishes have bony skeletons and operculum-covered gills.",
+    "trait": "Standard fish exemplar.",
+    "mechanism": "Gill ventilation and fin rays support aquatic life.",
+    "research": "Fisheries physiology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "encheliophis-vermicularis",
+    "common": "Parasitic pearlfish",
+    "species": "Encheliophis vermicularis",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Actinopterygii"
+    ],
+    "status": "exception",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Chordates are typically taught as free-living or commensal, with no fully parasitic forms.",
+    "clue": "Adults in this lineage inhabit the body cavity of a marine host and can consume its internal tissues.",
+    "trait": "Pearlfishes of Encheliophis include tissue-feeding parasites of sea cucumbers.",
+    "mechanism": "Host-associated feeding and shelter evolved in this lineage; avoid extrapolating to every pearlfish or all life stages.",
+    "research": "Evolution of fish parasitism.",
+    "mechanisms": [
+      "Symbiosis & parasitism",
+      "Feeding specialization"
+    ],
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Encheliophis vermicularis — IUCN assessment",
+        "year": 2020,
+        "url": "https://doi.org/10.2305/IUCN.UK.2020-1.RLTS.T135444957A137454756.en",
+        "kind": "Species assessment",
+        "scope": "Parasitic association with sea cucumbers; not proof of all life stages"
+      },
+      {
+        "title": "First records and new information on associations of echinoderms with other phyla",
+        "year": 2020,
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7109145/",
+        "kind": "Primary study",
+        "scope": "Genus-level parasitic feeding context"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "kryptolebias-marmoratus",
+    "common": "Mangrove rivulus",
+    "species": "Kryptolebias marmoratus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Actinopterygii"
+    ],
+    "status": "acknowledged",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Chordate sexes are usually separate, with rare exceptions.",
+    "trait": "Self-fertilizing hermaphrodites coexist with males in some populations.",
+    "mechanism": "Functional ovarian and testicular tissues permit internal self-fertilization.",
+    "research": "Mating-system genetics.",
+    "mechanisms": [
+      "Reproductive adaptation"
+    ],
+    "clue": "Functional ovarian and testicular tissue in one individual allows internal self-fertilization.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Variation in self-compatibility among genotypes and across ontogeny in a self-fertilizing vertebrate, Kryptolebias marmoratus",
+        "year": 2025,
+        "url": "https://doi.org/10.1098/rspb.2025.0919",
+        "kind": "Primary study",
+        "scope": "Self-fertilization and individual variation"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "chaenocephalus-aceratus",
+    "common": "Blackfin icefish",
+    "species": "Chaenocephalus aceratus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Actinopterygii"
+    ],
+    "status": "exception",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Vertebrate blood normally uses hemoglobin in red cells to transport oxygen.",
+    "trait": "Lacks functional hemoglobin and circulating erythrocytes.",
+    "mechanism": "Cold oxygen-rich waters and cardiovascular compensation permit dissolved oxygen transport after hemoglobin loss.",
+    "research": "Cardiovascular adaptation.",
+    "mechanisms": [
+      "Secondary loss",
+      "Physiological adaptation"
+    ],
+    "clue": "Blood lacks functional hemoglobin and circulating red cells; oxygen is carried dissolved in plasma.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "When bad things happen to good fish: the loss of hemoglobin and myoglobin expression in Antarctic icefishes",
+        "year": 2006,
+        "url": "https://doi.org/10.1242/jeb.02091",
+        "kind": "Review",
+        "scope": "Hemoglobin loss and cardiovascular compensation"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "lampris-guttatus",
+    "common": "Opah",
+    "species": "Lampris guttatus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Actinopterygii"
+    ],
+    "status": "exception",
+    "categories": [
+      "Metabolism & Thermoregulation",
+      "Convergent Evolution"
+    ],
+    "rule": "Fish are commonly simplified as ectotherms.",
+    "clue": "Metabolic heat from swimming muscles is conserved by countercurrent exchangers to warm the whole body.",
+    "trait": "Opahs exhibit whole-body endothermy; the landmark study used the then-broad L. guttatus designation.",
+    "mechanism": "Heat from swimming muscles is retained by countercurrent exchangers in gills; taxonomic revisions complicate species-level attribution.",
+    "research": "Thermal physiology. DOI: 10.1126/science.aaa8902",
+    "mechanisms": [
+      "Convergent evolution",
+      "Physiological adaptation"
+    ],
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Whole-body endothermy in a mesopelagic fish, the opah, Lampris guttatus",
+        "year": 2015,
+        "url": "https://doi.org/10.1126/science.aaa8902",
+        "kind": "Primary study",
+        "scope": "Physiology using historical broad species name"
+      },
+      {
+        "title": "A taxonomic review of Lampris guttatus with descriptions of three new species",
+        "year": 2018,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/29690102/",
+        "kind": "Primary study",
+        "scope": "Revised species boundaries"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "rana-temporaria",
+    "common": "Common frog",
+    "species": "Rana temporaria",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amphibia"
+    ],
+    "status": "standard",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Many amphibians undergo aquatic larval development and metamorphosis.",
+    "trait": "Standard frog exemplar.",
+    "mechanism": "Hormone-regulated metamorphosis changes locomotion and respiratory anatomy.",
+    "research": "Development and ecotoxicology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "plethodon-cinereus",
+    "common": "Red-backed salamander",
+    "species": "Plethodon cinereus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amphibia"
+    ],
+    "status": "exception",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Adult amphibians are often described as lung-breathing.",
+    "clue": "Adults lack lungs and exchange gases through skin and the lining of the mouth and throat.",
+    "trait": "Plethodontid salamanders lack functional lungs.",
+    "mechanism": "Secondary lung loss: embryonic lung rudiments form and regress, with adult respiration via skin and buccopharyngeal surfaces.",
+    "research": "Respiratory evolution.",
+    "mechanisms": [
+      "Secondary loss",
+      "Physiological adaptation"
+    ],
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Developmental basis of evolutionary lung loss in plethodontid salamanders",
+        "year": 2022,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/35977024/",
+        "kind": "Primary study",
+        "scope": "Lung rudiments regress during development of Plethodon cinereus"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "atretochoana-eiselti",
+    "common": "Lungless caecilian",
+    "species": "Atretochoana eiselti",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amphibia"
+    ],
+    "status": "exception",
+    "categories": [
+      "Symmetry & Body Plan",
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Simplified amphibian descriptions emphasize four limbs and lungs.",
+    "trait": "Limbless, lungless amphibian lacking pulmonary vessels.",
+    "mechanism": "Secondary limb and lung loss; skin is a major respiratory surface, with physiological details incompletely resolved.",
+    "research": "Extreme body-plan adaptation.",
+    "mechanisms": [
+      "Secondary loss",
+      "Physiological adaptation"
+    ],
+    "clue": "This limbless aquatic animal has lost lungs and associated pulmonary vessels.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Comparative morphology and evolution of the lungless caecilian Atretochoana eiselti",
+        "year": 1997,
+        "url": "https://doi.org/10.1111/j.1095-8312.1997.tb01616.x",
+        "kind": "Primary study",
+        "scope": "Anatomical lung loss; not all respiratory physiology"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "ambystoma-mexicanum",
+    "common": "Axolotl",
+    "species": "Ambystoma mexicanum",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amphibia"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Amphibians often metamorphose into adults with reduced larval structures.",
+    "trait": "Reproductive adults retain external gills and other larval traits.",
+    "mechanism": "Paedomorphosis: altered timing of thyroid hormone-regulated metamorphosis; induced metamorphosis is possible.",
+    "research": "Limb and tissue regeneration.",
+    "mechanisms": [
+      "Developmental timing",
+      "Regeneration & plasticity"
+    ],
+    "clue": "Reproductive adulthood is reached while external gills and other juvenile features persist.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The axolotl genome and the evolution of key tissue formation regulators",
+        "year": 2018,
+        "url": "https://doi.org/10.1038/nature25458",
+        "kind": "Primary study",
+        "scope": "Regeneration genomics; not direct proof of thyroid mechanism"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "podarcis-muralis",
+    "common": "Wall lizard",
+    "species": "Podarcis muralis",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Sauropsida",
+      "Lepidosauria"
+    ],
+    "status": "standard",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Non-avian reptiles usually rely heavily on environmental heat.",
+    "trait": "Standard lizard exemplar.",
+    "mechanism": "Behavioral thermoregulation and keratinized integument support terrestrial life.",
+    "research": "Thermal ecology.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "rheodytes-leukops",
+    "common": "Fitzroy River turtle",
+    "species": "Rheodytes leukops",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Sauropsida",
+      "Testudines"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Reptiles primarily breathe using lungs.",
+    "trait": "Can obtain oxygen through vascularized cloacal bursae while submerged; still has lungs.",
+    "mechanism": "Aquatic gas exchange supplements pulmonary respiration.",
+    "research": "Respiratory adaptation and conservation.",
+    "mechanisms": [
+      "Physiological adaptation"
+    ],
+    "clue": "While submerged, it supplements lung breathing using highly vascularized chambers associated with the cloaca.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Blood-respiratory and acid-base changes during extended diving in the bimodally respiring freshwater turtle Rheodytes leukops",
+        "year": 2004,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/15034732/",
+        "kind": "Primary study",
+        "scope": "Gas exchange during prolonged diving"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "columba-livia",
+    "common": "Rock pigeon",
+    "species": "Columba livia",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Sauropsida",
+      "Archosauria",
+      "Aves"
+    ],
+    "status": "standard",
+    "categories": [
+      "Convergent Evolution",
+      "Nervous & Sensory Systems"
+    ],
+    "rule": "Birds possess feathers, endothermy and specialized lungs.",
+    "trait": "Standard bird; flight evolved independently of bats.",
+    "mechanism": "Feathered wings and respiratory air sacs support powered flight; birds nest within sauropsids.",
+    "research": "Navigation and flight research.",
+    "mechanisms": [
+      "Convergent evolution"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Vertebrates (Chordata)",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
+        "kind": "Textbook background",
+        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "phalaenoptilus-nuttallii",
+    "common": "Common poorwill",
+    "species": "Phalaenoptilus nuttallii",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Sauropsida",
+      "Archosauria",
+      "Aves"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Birds are typically endothermic and maintain relatively high body temperatures.",
+    "trait": "Can enter prolonged torpor with greatly reduced body temperature and metabolism.",
+    "mechanism": "Regulated metabolic suppression conserves energy during cold or food shortage; does not make the bird ectothermic.",
+    "research": "Torpor physiology.",
+    "mechanisms": [
+      "Physiological adaptation"
+    ],
+    "clue": "This animal enters prolonged torpor with greatly reduced metabolic rate and body temperature.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "The avian hibernation enigma: thermoregulatory patterns and roost choice of the common poorwill",
+        "year": 2019,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/30460539/",
+        "kind": "Primary study",
+        "scope": "Torpor and rewarming patterns"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "opisthocomus-hoazin",
+    "common": "Hoatzin",
+    "species": "Opisthocomus hoazin",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Sauropsida",
+      "Archosauria",
+      "Aves"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Convergent Evolution",
+      "Metabolism & Thermoregulation"
+    ],
+    "rule": "Birds typically digest food without specialized foregut microbial fermentation.",
+    "trait": "Ferments plant material in an enlarged crop and lower esophagus.",
+    "mechanism": "Microbial foregut fermentation evolved independently of mammalian ruminants; analogous, not identical, anatomy.",
+    "research": "Comparative microbiome research.",
+    "mechanisms": [
+      "Convergent evolution",
+      "Symbiosis & parasitism",
+      "Feeding specialization"
+    ],
+    "clue": "An enlarged crop and lower esophagus support microbial fermentation of plant material.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Foregut fermentation in the hoatzin, a neotropical leaf-eating bird",
+        "year": 1989,
+        "url": "https://doi.org/10.1126/science.245.4923.1236",
+        "kind": "Primary study",
+        "scope": "Foregut fermentation"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "ornithorhynchus-anatinus",
+    "common": "Platypus",
+    "species": "Ornithorhynchus anatinus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Monotremata"
+    ],
+    "status": "exception",
+    "categories": [
+      "Reproduction & Life Cycle",
+      "Nervous & Sensory Systems"
+    ],
+    "rule": "Simplified mammalian descriptions often assert live birth and absence of a cloaca.",
+    "trait": "Lays eggs, has a cloaca, and males possess venomous spurs; bill detects electrical signals.",
+    "mechanism": "Retains ancestral amniote egg-laying and cloacal traits; hair and mammary glands establish mammalian ancestry; electroreception is specialized.",
+    "research": "Evolution of lactation and sensory biology.",
+    "mechanisms": [
+      "Ancestral retention",
+      "Physiological adaptation"
+    ],
+    "clue": "It lays eggs, has a cloaca and senses electrical signals with its specialized feeding organ.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Genome analysis of the platypus reveals unique signatures of evolution",
+        "year": 2008,
+        "url": "https://doi.org/10.1038/nature06936",
+        "kind": "Primary study",
+        "scope": "Monotreme evolutionary genomics, not a study of every trait"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "homo-sapiens",
+    "common": "Human",
+    "species": "Homo sapiens",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Theria",
+      "Placentalia"
+    ],
+    "status": "standard",
+    "categories": [
+      "Nervous & Sensory Systems"
+    ],
+    "rule": "Mammals possess hair, mammary glands, lungs and a diaphragm.",
+    "trait": "Standard mammalian reference; adults have no external postanal tail but embryonic tails occur.",
+    "mechanism": "Developmental remodeling and shared mammalian ancestry.",
+    "research": "Biomedical reference species.",
+    "mechanisms": [
+      "Baseline comparison"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          14,
+          16
+        ],
+        "type": "Related course concept"
+      },
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Mammals",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-6-mammals",
+        "kind": "Textbook background",
+        "scope": "General mammalian biology and taxonomy background."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "puma-concolor",
+    "common": "Cougar",
+    "species": "Puma concolor",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Theria",
+      "Placentalia"
+    ],
+    "status": "correction",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "The taxonomy lecture uses Felis concolor (p. 12).",
+    "trait": "Modern accepted genus is Puma; this is nomenclatural correction, not a biological exception.",
+    "mechanism": "Taxonomic revision reflects comparative evidence of felid relationships.",
+    "research": "Scientific naming and taxonomy.",
+    "mechanisms": [
+      "Taxonomic revision"
+    ],
+    "clue": "",
+    "course": [
+      {
+        "deck": "Taxonomy deck",
+        "pages": [
+          12,
+          13
+        ],
+        "type": "Direct rule or example"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Mammals",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-6-mammals",
+        "kind": "Textbook background",
+        "scope": "General mammalian biology and taxonomy background."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "heterocephalus-glaber",
+    "common": "Naked mole-rat",
+    "species": "Heterocephalus glaber",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Theria",
+      "Placentalia"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation",
+      "Reproduction & Life Cycle"
+    ],
+    "rule": "Mammals typically maintain relatively stable body temperature and have conspicuous hair.",
+    "trait": "Sparse hair, unusual thermoregulation, hypoxia tolerance and eusocial colonies.",
+    "mechanism": "Subterranean ecology favors specialized energy metabolism and social organization; not completely hairless or literally ectothermic.",
+    "research": "Hypoxia and ageing research. DOI: 10.1126/science.aab3896",
+    "mechanisms": [
+      "Physiological adaptation",
+      "Reproductive adaptation"
+    ],
+    "clue": "Sparse hair, unusual thermoregulation and a fructose-supported response to anoxia accompany underground life.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Fructose-driven glycolysis supports anoxia resistance in the naked mole-rat",
+        "year": 2017,
+        "url": "https://doi.org/10.1126/science.aab3896",
+        "kind": "Primary study",
+        "scope": "Experimental anoxia metabolism; not all social or thermal traits"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  },
+  {
+    "id": "smutsia-temminckii",
+    "common": "Ground pangolin",
+    "species": "Smutsia temminckii",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Theria",
+      "Placentalia"
+    ],
+    "status": "exception",
+    "categories": [
+      "Symmetry & Body Plan",
+      "Convergent Evolution"
+    ],
+    "rule": "Mammals usually have differentiated teeth and hair-covered integument.",
+    "trait": "Toothless mammal with protective keratin scales; some hair remains.",
+    "mechanism": "Secondary tooth loss and specialized tongue accompany ant and termite feeding; scales are modified keratin structures.",
+    "research": "Comparative integument and feeding evolution.",
+    "mechanisms": [
+      "Secondary loss",
+      "Feeding specialization",
+      "Convergent evolution"
+    ],
+    "clue": "It has lost teeth and possesses protective keratin scales; a specialized tongue aids feeding on social insects.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Biology 2e: Mammals",
+        "year": 2018,
+        "url": "https://openstax.org/books/biology-2e/pages/29-6-mammals",
+        "kind": "Textbook background",
+        "scope": "General mammalian biology and taxonomy background."
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "trichechus-manatus",
+    "common": "West Indian manatee",
+    "species": "Trichechus manatus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Theria",
+      "Placentalia"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Mammals are often described as primarily terrestrial with typical limbs and external ears.",
+    "trait": "Aquatic mammal with flippers, reduced hind limbs and no external pinnae. Manatees also depart from the typical seven-cervical-vertebra pattern.",
+    "mechanism": "Secondary aquatic adaptation reshaped limbs and sensory anatomy; still air-breathing.",
+    "research": "Aquatic mammal evolution.",
+    "mechanisms": [
+      "Secondary loss",
+      "Physiological adaptation"
+    ],
+    "clue": "This air-breathing aquatic animal has flippers, reduced hind limbs and lacks external pinnae.",
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Breaking evolutionary and pleiotropic constraints in mammals: On sloths, manatees and homeotic mutations",
+        "year": 2011,
+        "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3120709/",
+        "kind": "Primary study",
+        "scope": "Cervical count context only; does not establish flipper or ear claims"
+      }
+    ],
+    "evidence": "Course / background only"
+  },
+  {
+    "id": "bradypus-variegatus",
+    "common": "Brown-throated sloth",
+    "species": "Bradypus variegatus",
+    "path": [
+      "Chordata",
+      "Vertebrata",
+      "Gnathostomata",
+      "Osteichthyes",
+      "Sarcopterygii",
+      "Tetrapoda",
+      "Amniota",
+      "Synapsida",
+      "Mammalia",
+      "Theria",
+      "Placentalia"
+    ],
+    "status": "nuance",
+    "categories": [
+      "Metabolism & Thermoregulation",
+      "Symmetry & Body Plan"
+    ],
+    "rule": "Mammals are generally homeothermic with seven cervical vertebrae.",
+    "clue": "Low metabolic rates and unusual variation in cervical vertebral number accompany arboreal life.",
+    "trait": "Sloths have unusually low metabolic rates and variable cervical vertebral counts.",
+    "mechanism": "Altered vertebral patterning accompanies specialization; competing developmental explanations remain under study. Low metabolism and temperature regulation are distinct physiological traits.",
+    "research": "Comparative metabolism and developmental constraints.",
+    "mechanisms": [
+      "Physiological adaptation",
+      "Developmental timing"
+    ],
+    "course": [
+      {
+        "deck": "Chordata & Vertebrates",
+        "pages": [],
+        "type": "BIO131 comparative syllabus theme"
+      }
+    ],
+    "sources": [
+      {
+        "title": "Skeletal development in sloths and the evolution of mammalian vertebral patterning",
+        "year": 2010,
+        "url": "https://pubmed.ncbi.nlm.nih.gov/20956304/",
+        "kind": "Primary study",
+        "scope": "Vertebral patterning; competing developmental interpretations"
+      }
+    ],
+    "evidence": "Specific literature attached"
+  }
+];
+const SYNONYMS={"Petromyzon fluviatilis":"Lampetra fluviatilis","Felis concolor":"Puma concolor","Helix aspersa":"Cornu aspersum","Manis temminckii":"Smutsia temminckii"};
+const CATEGORIES=['All','Symmetry & Body Plan','Metabolism & Thermoregulation','Convergent Evolution','Nervous & Sensory Systems','Reproduction & Life Cycle'];
+const STATUS={standard:['Standard exemplar','#83bfff'],exception:['Strong exception','#ff858f'],acknowledged:['Acknowledged exception','#5ce0c8'],nuance:['Qualification / adaptation','#f4cc78'],correction:['Taxonomy correction','#8ee6bb'],disputed:['Evidence under debate','#c7a8ff']};
+const $=id=>document.getElementById(id), svg=$('tree'),info=$('info'),world=$('world'),NS='http://www.w3.org/2000/svg';
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const S={layout:'radial',taxonomy:'modern',filter:'All',query:'',selected:null,hover:null,quiz:false,revealed:false,collapsed:new Set(),mode:'explore',secondary:'All',pair:['ornithorhynchus-anatinus','ambystoma-mexicanum'],presentation:false,scale:1,x:0,y:0};
+let root,visible=[],byId=new Map(),allNodes=[],anim=0,selection=0;
+function el(tag,attrs={},text){const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);if(text!==undefined)e.textContent=text;return e}
+function html(tag,text,cls){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e}
+function link(label,url){const a=html('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a}
+function traditional(d){let p=d.path;if(p[0]!=='Chordata')return p.slice(0,2);if(p.includes('Cephalochordata'))return ['Chordata','Cephalochordata'];if(p.includes('Tunicata'))return ['Chordata','Urochordata','Ascidiacea'];if(p.includes('Cyclostomata'))return ['Chordata','Vertebrata','Cyclostomata',p.at(-1)];if(p.includes('Chondrichthyes'))return ['Chordata','Vertebrata','Chondrichthyes'];if(p.includes('Actinopterygii'))return ['Chordata','Vertebrata','Osteichthyes'];if(p.includes('Amphibia'))return ['Chordata','Vertebrata','Amphibia'];if(p.includes('Aves'))return ['Chordata','Vertebrata','Aves'];if(p.includes('Sauropsida'))return ['Chordata','Vertebrata','Reptilia',p.at(-1)];if(p.includes('Mammalia'))return ['Chordata','Vertebrata','Mammalia',p.includes('Monotremata')?'Monotremata':'Placentalia'];return p}
+// Broad relationships are simplified; unresolved basal splits are not asserted.
+function modern(d){const p=d.path.map(c=>c==='Osteichthyes'?'Osteichthyes (Euteleostomi)':c);if(p[0]==='Porifera'||p[0]==='Cnidaria')return p;if(p[0]==='Chordata'){if(p.includes('Vertebrata')||p.includes('Tunicata'))return ['Bilateria','Deuterostomia','Chordata','Olfactores',...p.slice(1)];return ['Bilateria','Deuterostomia',...p]}if(p[0]==='Hemichordata'||p[0]==='Echinodermata')return ['Bilateria','Deuterostomia','Ambulacraria',...p];if(['Nematoda','Arthropoda','Tardigrada','Loricifera'].includes(p[0]))return ['Bilateria','Protostomia','Ecdysozoa',...p];return ['Bilateria','Protostomia','Spiralia',...p]}
+function build(){byId=new Map();allNodes=[];root={id:'Animalia',name:'Animalia',children:[],parent:null,depth:0};byId.set(root.id,root);allNodes.push(root);for(const d of DATA){let p=root;for(const name of (S.taxonomy==='modern'?modern(d):traditional(d))){let id=p.id+'/'+name;let n=byId.get(id);if(!n){n={id,name,children:[],parent:p,depth:p.depth+1};p.children.push(n);byId.set(id,n);allNodes.push(n)}p=n}let n={id:d.id,name:d.common,d,children:[],parent:p,depth:p.depth+1};p.children.push(n);byId.set(n.id,n);allNodes.push(n)}}
+function ancestors(n){const a=[];while(n){a.push(n);n=n.parent}return a}
+function descendants(n){if(n.d)return [n.d];return n.children.flatMap(descendants)}
+function unfold(n){for(const a of ancestors(n))S.collapsed.delete(a.id)}
+function activeChildren(n){return S.collapsed.has(n.id)?[]:n.children}
+/* === 3. RADIAL & HORIZONTAL TREE ENGINE === */
+// Each visible terminal receives an equally spaced angle. Clade angles are
+// midpoints of descendant intervals. x=r*cos(theta), y=r*sin(theta).
+// Branch lengths are layout spacing, NOT genetic distance or elapsed time.
+const STEP=180, ROW=49;
+function layoutTree(){visible=[];const tips=[];function visit(n){visible.push(n);const children=activeChildren(n);if(!children.length){n.first=n.last=tips.length;tips.push(n)}else{children.forEach(visit);n.first=children[0].first;n.last=children.at(-1).last}}visit(root);const count=tips.length,maxDepth=Math.max(1,...visible.map(n=>n.depth));const radius=Math.max(maxDepth*STEP,Math.ceil(count*260/(2*Math.PI)));for(const n of visible){let terminal=!activeChildren(n).length;n.angle=-Math.PI/2+((n.first+n.last+1)/2/count)*Math.PI*2;let r=n===root?0:terminal?radius:n.depth*STEP;n.r=r;if(S.layout==='radial'){n.x=r*Math.cos(n.angle);n.y=r*Math.sin(n.angle)}else{n.x=n===root?0:(terminal?maxDepth:n.depth)*STEP;n.y=((n.first+n.last)/2-(count-1)/2)*ROW}}return {radius,count,maxDepth}}
+function pathFor(n){const p=n.parent;if(S.layout==='horizontal'){let m=(p.x+n.x)/2;return `M${p.x},${p.y} C${m},${p.y} ${m},${n.y} ${n.x},${n.y}`}let m=(p.r+n.r)/2;return `M${p.x},${p.y} C${m*Math.cos(p.angle)},${m*Math.sin(p.angle)} ${m*Math.cos(n.angle)},${m*Math.sin(n.angle)} ${n.x},${n.y}`}
+function labelFor(n){return n.d&&S.quiz&&!S.revealed?'Mystery species':n.name}
+function draw(){const bounds=layoutTree();const lg=$('links'),ng=$('nodes'),rg=$('rings');lg.replaceChildren();ng.replaceChildren();rg.replaceChildren();if(S.layout==='radial'){for(let r=STEP;r<bounds.radius;r+=STEP)rg.append(el('circle',{cx:0,cy:0,r,fill:'none',stroke:'#254052','stroke-opacity':.24,'stroke-dasharray':'3 9','vector-effect':'non-scaling-stroke'}))}for(const n of visible){if(n.parent){const path=el('path',{d:pathFor(n),'data-id':n.id});lg.append(path)}const g=el('g',{class:'node',transform:`translate(${n.x} ${n.y})`,tabindex:0,role:'button','aria-label':n.d?(S.quiz&&!S.revealed?'Mystery species':n.name+' '+n.d.species):n.name+(S.collapsed.has(n.id)?', expand':', collapse'),'data-id':n.id});if(!n.d)g.setAttribute('aria-expanded',String(!S.collapsed.has(n.id)));const color=n.d?STATUS[n.d.status][1]:(n===root?'#5ce0c8':'#749daf');g.append(el('circle',{class:'hit',r:22}),el('circle',{class:'mark',r:n===root?12:n.d?7:8,fill:color}));if(!n.d){g.append(el('text',{class:'toggleMark','text-anchor':'middle',x:0,y:0},S.collapsed.has(n.id)?'+':'−'))}const label=el('text',{class:n.d?'leafLabel':'cladeLabel',dy:5},labelFor(n));if(S.layout==='radial'&&n!==root){let deg=n.angle*180/Math.PI,flip=Math.cos(n.angle)<0;label.setAttribute('transform',`rotate(${deg+(flip?180:0)})`);label.setAttribute('x',flip?-16:16);label.setAttribute('text-anchor',flip?'end':'start')}else{label.setAttribute('x',n===root?0:15);if(n===root){label.setAttribute('text-anchor','middle');label.setAttribute('y',-22)}}g.append(label);g.append(el('title',{},n.d?(S.quiz&&!S.revealed?'Mystery species':`${n.name} — ${n.d.species}`):`${n.name} · ${descendants(n).length} species`));g.addEventListener('click',()=>activate(n));g.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(n)}});g.addEventListener('pointerenter',()=>{S.hover=n.id;paint()});g.addEventListener('pointerleave',()=>{S.hover=null;paint()});g.addEventListener('focus',()=>{S.hover=n.id;paint()});g.addEventListener('blur',()=>{S.hover=null;paint()});ng.append(g)}paint();apply();hideCladeCollisions();return bounds}
+// Suppress only colliding INTERNAL labels at the current zoom; all species
+// labels remain present, and every clade has an accessible name and tooltip.
+function hideCladeCollisions(){const groups=[...$('nodes').children];const vp=svg.getBoundingClientRect();const placed=[...document.querySelectorAll('.canvas .hud,.canvas .legend,.canvas .viewport')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());const score=g=>{const n=byId.get(g.dataset.id);return n.id===S.selected?0:n===root?1:S.collapsed.has(n.id)?2:!n.d&&n.depth<=3?3:n.d&&!g.classList.contains('dim')?4:n.d?6:7};groups.sort((a,b)=>score(a)-score(b));for(const g of groups){const l=g.querySelector('.leafLabel,.cladeLabel');l.classList.remove('suppressed');const r=l.getBoundingClientRect();const off=r.left<vp.left+2||r.right>vp.right-2||r.top<vp.top+2||r.bottom>vp.bottom-2;const collision=placed.some(q=>r.left<q.right+3&&r.right>q.left-3&&r.top<q.bottom+3&&r.bottom>q.top-3);if(off||collision)l.classList.add('suppressed');else placed.push(r)}}
+function matchCategory(d){return (S.filter==='All'||(d.status!=='standard'&&d.categories.includes(S.filter)))&&modeMatch(d)}
+function matchesQuery(n,q){if(!q)return true;const a=n.d?[n.name,n.d.species,...Object.keys(SYNONYMS).filter(k=>SYNONYMS[k]===n.d.species),...n.d.path,...modern(n.d),...traditional(n.d)]:[n.name];return a.some(v=>v.toLowerCase().includes(q))}
+function paint(){const keep=new Set();let matches=0;for(const n of allNodes){if(n.d&&matchCategory(n.d)&&matchesQuery(n,S.query)){matches++;ancestors(n).forEach(a=>keep.add(a.id))}}const active=byId.get(S.hover||S.selected);const lineage=new Set(active?ancestors(active).map(n=>n.id):[]);for(const e of $('nodes').children){const id=e.dataset.id;e.classList.toggle('dim',!keep.has(id)&&!lineage.has(id));e.classList.toggle('lineage',lineage.has(id));e.classList.toggle('selected',id===S.selected)}for(const e of $('links').children){const id=e.dataset.id;e.classList.toggle('dim',!keep.has(id)&&!lineage.has(id));e.classList.toggle('lineage',lineage.has(id))}$('stats').textContent=`${matches} / ${DATA.length} species · ${visible.filter(n=>n.d).length} expanded`;}
+function apply(){world.setAttribute('transform',`translate(${S.x} ${S.y}) scale(${S.scale})`);const k=Math.max(.035,S.scale),mobile=svg.clientWidth<500;const size=Math.max(mobile?7:9,Math.min(15,16*k));world.style.setProperty('--leaf-size',size/k+'px');world.style.setProperty('--clade-size',Math.max(mobile?7:9,Math.min(14,15*k))/k+'px');world.style.setProperty('--text-outline',2/k+'px');world.style.setProperty('--toggle-size',Math.min(12,Math.max(6,14*k))/k+'px');for(const g of $('nodes').children){const n=byId.get(g.dataset.id),mark=g.querySelector('.mark'),hit=g.querySelector('.hit'),label=g.querySelector('.leafLabel,.cladeLabel');const r=Math.max(n.d?3:5,Math.min(n===root?10:8,(n===root?12:n.d?7:8)*k));mark.setAttribute('r',r/k);hit.setAttribute('r',Math.max(10,Math.min(22,22*k))/k);if(n===root){label.setAttribute('y',-(r+11)/k)}else{const flip=S.layout==='radial'&&Math.cos(n.angle)<0;label.setAttribute('x',(flip?-1:1)*(r+4)/k);label.setAttribute('dy',size*.32/k)}}}
+function moveTo(x,y,scale,animate=true){cancelAnimationFrame(anim);scale=Math.max(.035,Math.min(4,scale));const sx=S.x,sy=S.y,ss=S.scale;if(!animate||reduced){Object.assign(S,{x,y,scale});apply();hideCladeCollisions();return}const t0=performance.now();function tick(t){let u=Math.max(0,Math.min(1,(t-t0)/220)),k=1-(1-u)**3;Object.assign(S,{x:sx+(x-sx)*k,y:sy+(y-sy)*k,scale:ss+(scale-ss)*k});apply();if(u<1)anim=requestAnimationFrame(tick);else hideCladeCollisions()}anim=requestAnimationFrame(tick)}
+function fit(animate=true){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;const xs=visible.map(n=>n.x),ys=visible.map(n=>n.y);const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);const nodeW=Math.max(1,maxX-minX),nodeH=Math.max(1,maxY-minY);const mobile=w<500,margin=mobile?26:40,labelRoom=mobile?115:155;if(S.layout==='radial'){const availW=Math.max(60,w-margin*2-Math.min(90,w*.13)*2),availH=Math.max(60,h-margin*2-Math.min(65,h*.12)*2);const k=Math.min(availW/nodeW,availH/nodeH,1);moveTo(w/2-(minX+maxX)/2*k,h/2-(minY+maxY)/2*k,k,animate)}else{const leftRoom=mobile?24:36;const availW=Math.max(60,w-margin*2-leftRoom-labelRoom),availH=Math.max(60,h-margin*2-24);const k=Math.min(availW/nodeW,availH/nodeH,1);moveTo((w+leftRoom-labelRoom)/2-(minX+maxX)/2*k,h/2-(minY+maxY)/2*k,k,animate)}}
+function center(n){const k=Math.min(1.25,Math.max(.65,S.scale));moveTo(svg.clientWidth/2-n.x*k,svg.clientHeight/2-n.y*k,k)}
+function activate(n){if(S.quiz&&!S.revealed)return;if(n.d){selectSpecies(n.d);return}if(S.collapsed.has(n.id))S.collapsed.delete(n.id);else S.collapsed.add(n.id);if(S.selected&&ancestors(byId.get(S.selected)).some(a=>a.id===n.id)&&S.collapsed.has(n.id)){S.selected=null;selection++;}S.hover=null;draw();showClade(n);if(S.collapsed.has(n.id))fit();}
+function selectSpecies(d,focus=false){if(S.mode==='compare'&&!S.quiz){S.pair[S.compareSlot||0]=d.id;S.compareSlot=1-(S.compareSlot||0);S.selected=d.id;draw();renderCompare();if(focus)center(byId.get(d.id));return;}S.selected=d.id;S.hover=null;S.revealed=false;const n=byId.get(d.id);unfold(n);draw();showSpecies(d);if(focus)center(n)}
+function showClade(n){if(S.quiz&&!S.revealed)return;if(S.mode==='compare'){renderCompare();return;}selection++;info.classList.remove('quiz');info.replaceChildren(html('div','TAXONOMIC GROUP','eyebrow'),html('h2',n.name),html('p',ancestors(n).reverse().map(a=>a.name).join(' → '),'breadcrumb'),html('p',`${descendants(n).length} species in this curated dataset. Click the branch again to ${S.collapsed.has(n.id)?'expand':'collapse'} it.`));const section=html('div',undefined,'info-actions');for(const d of descendants(n)){const b=html('button',S.quiz?'Mystery species':d.common);b.onclick=()=>selectSpecies(d,true);section.append(b)}info.append(section)}
+function welcome(){selection++;info.classList.remove('quiz');info.replaceChildren(html('div','FIELD GUIDE / BIO131','eyebrow'),html('h2','Explore the animal kingdom'),html('p','Select any species to open its photograph, classification, expected textbook trait, exception, and evolutionary explanation.'),html('p','Click a clade to fold or unfold its descendants. Search for a species to bring it into view. Switch between a modern nested cladistic view and a simplified traditional course hierarchy.'),html('p','This is a curated educational taxonomy, not a complete time-calibrated phylogeny. Unresolved deep animal branches are intentionally simplified; branch lengths indicate layout only.','note'));const b=html('button','Explore Platypus');b.onclick=()=>selectSpecies(DATA.find(d=>d.common==='Platypus'),true);info.append(b);const c=html('p','Scientific evidence and course material are summarized; a “rule-breaker” may be an acknowledged exception, a qualification, or a correction rather than a violation of a universal law.','help');info.append(c);const p=html('p');p.append(link('Lifemap design inspiration','https://doi.org/10.1371/journal.pbio.2001624'));info.append(p)}
+/* === 4. ONLINE PHOTO GALLERY: WIKIMEDIA, INATURALIST & GBIF === */
+const imageCache=new Map(), pendingPhotoRequests=[];
+let activePhotoRequests=0;
+const plain=v=>new DOMParser().parseFromString(v||'','text/html').body.textContent.trim();
+const wikiPage=s=>'https://en.wikipedia.org/wiki/'+encodeURIComponent(s.replaceAll(' ','_'));
+function safeUrl(v){try{const u=new URL(v);return u.protocol==='https:'?u.href:null}catch{return null}}
+function photoLicense(raw){const s=String(raw||'').trim();const lower=s.toLowerCase().replace(/[_ ]/g,'-');if(/^(cc0(?:-1\.0)?|public-domain(?:-mark)?|pd)$/.test(lower)||/creativecommons\.org\/publicdomain\/(zero|mark)\//i.test(s))return {license:/cc0|zero/i.test(s)?'CC0':'Public domain',licenseUrl:safeUrl(s)||(/cc0|zero/i.test(s)?'https://creativecommons.org/publicdomain/zero/1.0/':null)};let m=lower.match(/^cc-by(?:-(sa))?(?:-(\d\.\d))?(?:-international)?$/)||lower.match(/creativecommons\.org\/licenses\/by(?:-(sa))?\/(\d\.\d)/);if(!m)return null;return {license:'CC BY'+(m[1]?'-SA':'')+(m[2]?' '+m[2]:''),licenseUrl:m[2]?'https://creativecommons.org/licenses/by'+(m[1]?'-sa':'')+'/'+m[2]+'/':null}}
+// Limit simultaneous HTTP requests across galleries; the timeout begins when a request starts.
+function photoJSON(base,params){return new Promise((resolve,reject)=>{pendingPhotoRequests.push(async()=>{const url=new URL(base);url.search=new URLSearchParams(params);const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),6500);try{const res=await fetch(url,{signal:controller.signal,credentials:'omit'});if(!res.ok)throw Error('HTTP '+res.status);const json=await res.json();if(json.error)throw Error('API error');resolve(json)}catch(e){reject(e)}finally{clearTimeout(timer)}});pumpPhotoRequests()})}
+function pumpPhotoRequests(){while(activePhotoRequests<5&&pendingPhotoRequests.length){activePhotoRequests++;pendingPhotoRequests.shift()().finally(()=>{activePhotoRequests--;pumpPhotoRequests()})}}
+const WIKI='https://en.wikipedia.org/w/api.php', COMMONS='https://commons.wikimedia.org/w/api.php', INAT='https://api.inaturalist.org/v1/', GBIF='https://api.gbif.org/v1/';
+function mw(base,params){return photoJSON(base,{action:'query',format:'json',formatversion:'2',origin:'*',...params})}
+function photoCandidate(fields){const lic=photoLicense(fields.license);const imgUrl=safeUrl(fields.imgUrl),sourceUrl=safeUrl(fields.sourceUrl),artist=plain(fields.artist);if(!lic||!imgUrl||!sourceUrl||(!artist&&lic.license!=='CC0'&&lic.license!=='Public domain'))return null;return {...fields,...lic,licenseUrl:safeUrl(fields.licenseUrl)||lic.licenseUrl,imgUrl,sourceUrl,artist:artist||'Public-domain source (see record)'}}
+const notPhoto=/\b(map|distribution|range map|diagram|cladogram|phylogeny|logo|icon|illustration|drawing|painting|stamp|coat of arms|skeleton diagram)\b/i;
+function commonsCandidate(page,term,provider,level){const item=page?.imageinfo?.[0],meta=item?.extmetadata;if(!item||!meta||meta.NonFree?.value==='true'||!/^image\/(jpeg|png|webp|gif|tiff)$/i.test(item.mime||item.thumbmime||'image/jpeg')||notPhoto.test(page.title||''))return null;const imgUrl=item.thumburl||item.url;return photoCandidate({imgUrl,sourceUrl:item.descriptionurl,artist:meta.Artist?.value||meta.Credit?.value,license:meta.LicenseShortName?.value,licenseUrl:meta.LicenseUrl?.value,provider,term,level,caption:plain(meta.ImageDescription?.value).slice(0,350)})}
+const mwInfo={prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'800',iiextmetadatalanguage:'en'};
+async function wikipediaPhotos(term,level='article'){const r=await mw(WIKI,{titles:term,redirects:'1',prop:'pageimages',piprop:'name|thumbnail',pithumbsize:'800',pilicense:'free'});const p=r.query?.pages?.[0];if(!p?.pageimage)return [];for(const base of [COMMONS,WIKI]){try{const f=await mw(base,{...mwInfo,titles:'File:'+p.pageimage});const image=commonsCandidate(f.query?.pages?.[0],term,'Wikipedia / Wikimedia',level);if(image)return [image]}catch{}}return []}
+async function commonsPhotos(term,level='search'){const r=await mw(COMMONS,{...mwInfo,generator:'search',gsrsearch:'"'+term+'" filetype:bitmap',gsrnamespace:'6',gsrlimit:'8'});const termLower=term.toLowerCase();return (r.query?.pages||[]).filter(p=>{const desc=plain(p.imageinfo?.[0]?.extmetadata?.ImageDescription?.value);return (p.title+' '+desc).replaceAll('_',' ').toLowerCase().includes(termLower)}).map(p=>commonsCandidate(p,term,'Wikimedia Commons',level)).filter(Boolean).slice(0,4)}
+function inatPhoto(p,t,sourceUrl,level){const lic=String(p?.license_code||'');if(!p?.url||!lic)return null;return photoCandidate({imgUrl:p.medium_url||p.url.replace(/\/(square|small|thumb)\.(jpe?g|png|webp)$/i,'/medium.$2'),artist:p.attribution,license:lic,sourceUrl,provider:'iNaturalist',term:t.name,level})}
+async function inatPhotos(term){const r=await photoJSON(INAT+'taxa',{q:term,rank:'species',per_page:'10'});const t=(r.results||[]).find(t=>t.name.toLowerCase()===term.toLowerCase()&&t.rank==='species'&&t.is_active!==false);if(!t)return [];const out=[];const taxonImage=inatPhoto(t.default_photo,t,'https://www.inaturalist.org/taxa/'+t.id,'taxon');if(taxonImage)out.push(taxonImage);try{const obs=await photoJSON(INAT+'observations',{taxon_id:String(t.id),quality_grade:'research',photo_license:'cc0,cc-by,cc-by-sa',photos:'true',per_page:'8',order_by:'votes'});for(const o of obs.results||[]){if(o.taxon?.id!==t.id)continue;for(const p of o.photos||[]){const c=inatPhoto(p,t,'https://www.inaturalist.org/observations/'+o.id,'observation');if(c)out.push(c);if(out.length>=5)break}if(out.length>=5)break}}catch{}return out.sort((a,b)=>Number(b.level==='observation')-Number(a.level==='observation'))}
+async function gbifPhotos(term){const m=await photoJSON(GBIF+'species/match',{name:term,rank:'SPECIES',strict:'true'});if(m.matchType!=='EXACT'||m.rank!=='SPECIES'||!m.usageKey||m.confidence<95)return [];const key=m.acceptedUsageKey||m.usageKey;const r=await photoJSON(GBIF+'occurrence/search',{taxon_key:String(key),media_type:'StillImage',limit:'15'});const out=[];for(const o of r.results||[]){if(o.speciesKey!==key&&o.taxonKey!==key&&o.acceptedTaxonKey!==key)continue;for(const p of o.media||[]){if(p.type!=='StillImage'||(p.format&&!/^image\//i.test(p.format)))continue;const c=photoCandidate({imgUrl:p.identifier,sourceUrl:'https://www.gbif.org/occurrence/'+o.key,artist:p.creator||p.rightsHolder||p.contributor,license:p.license,provider:'GBIF',term,level:'specimen'});if(c)out.push(c);if(out.length>=4)return out}}return out}
+// Sources are independent. Start exact-name requests together, share each cached
+// promise across profile/compare/atlas, and retry empty or failed sources after 90 s.
+const PHOTO_PROVIDERS=[['iNaturalist',inatPhotos],['Wikipedia',wikipediaPhotos],['Wikimedia Commons',commonsPhotos],['GBIF',gbifPhotos]];
+function cachedPhotos(species,provider,load,force=false){const key=species+'|'+provider;const prior=imageCache.get(key);if(!force&&prior&&(!prior.done||prior.success||Date.now()-prior.at<90000))return prior.promise;const entry={at:Date.now(),done:false,success:false};entry.promise=Promise.resolve().then(()=>load(species)).catch(()=>[]).then(rows=>{entry.done=true;entry.success=rows.length>0;entry.at=Date.now();return rows});imageCache.set(key,entry);return entry.promise}
+const photoLabel={observation:'Research-grade observation (community identification)',taxon:'Species taxon image (provider-selected)',article:'Species article image (check identification)',search:'Scientific-name search result (check identification)',specimen:'Occurrence / specimen image (check identification)',genus:'GENUS ONLY — may depict another species'};
+function photoLinks(d,parent){const q=encodeURIComponent(d.species);parent.append(link('Wikipedia',wikiPage(d.species)),document.createTextNode(' · '),link('iNaturalist photos','https://www.inaturalist.org/taxa/search?q='+q),document.createTextNode(' · '),link('Commons images','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+q),document.createTextNode(' · '),link('GBIF records','https://www.gbif.org/species/search?q='+q))}
+function createPhotoGallery(d,{hiddenAnswer=false,compact=false}={}){const figure=html('figure',undefined,'photo photo-gallery'+(compact?' photo-compact':''));let generation=0;let candidates=[],current=-1,remaining=0,failed=new Set(),loading=false,genusStarted=false;const species=SYNONYMS[d.species]||d.species;
+ const stage=html('div',undefined,'photo-stage'),caption=html('figcaption'),status=html('div','Finding photographs online…','photo-status'),controls=html('div',undefined,'photo-tools');caption.hidden=hiddenAnswer;status.setAttribute('role','status');const prev=html('button','‹ Previous'),next=html('button','Next ›'),count=html('span','0 photos','photo-count'),retry=html('button','Retry photos');prev.disabled=next.disabled=true;retry.hidden=true;controls.append(prev,count,next,retry);figure.append(stage,status,controls,caption);
+ function alive(g){return g===generation&&figure.isConnected}function update(){const valid=candidates.filter(c=>!failed.has(c.imgUrl));count.textContent=valid.length+' photo'+(valid.length===1?'':'s');prev.disabled=next.disabled=valid.length<2||loading;retry.hidden=hiddenAnswer||remaining>0||valid.length>0;if(remaining)status.textContent=current>=0?'Checking other photo sources…':'Finding photographs online…';else if(valid.length)status.textContent='Online image gallery';else status.textContent='No usable image returned by the online sources.'}
+ function credits(c){caption.replaceChildren();if(hiddenAnswer)return;caption.append(html('strong',c.provider+' · '+photoLabel[c.level]),document.createElement('br'),document.createTextNode(c.artist+' · '));if(c.licenseUrl)caption.append(link(c.license,c.licenseUrl));else caption.append(document.createTextNode(c.license));caption.append(document.createTextNode(' · '),link('Original image / record',c.sourceUrl))}
+ function choose(step=1){if(!candidates.length)return -1;for(let i=1;i<=candidates.length;i++){const n=(current+step*i+candidates.length*2)%candidates.length;if(!failed.has(candidates[n].imgUrl))return n}return -1}
+ function empty(){stage.replaceChildren(html('div',remaining?'Finding a photograph…':'No attributable photograph loaded.','fallback'));caption.replaceChildren();if(!remaining&&!hiddenAnswer){caption.append(html('p','Open independent image collections or retry when connected.'));photoLinks(d,caption)}update()}
+ function maybeGenus(g){if(!alive(g)||remaining||loading||candidates.some(c=>!failed.has(c.imgUrl)))return;if(!hiddenAnswer&&!genusStarted){genusStarted=true;remaining=2;const genus=species.split(' ')[0];for(const [id,load] of [['Wikipedia genus',t=>wikipediaPhotos(t,'genus')],['Commons genus',t=>commonsPhotos(t,'genus')]])cachedPhotos(genus,id,load).then(rows=>receive(rows,g));update();return}current=-1;empty()}
+ function display(i,g){if(!alive(g)||i<0)return;current=i;loading=true;const c=candidates[i],img=html('img');img.alt=hiddenAnswer?'Mystery organism photograph':(c.level==='genus'?'Genus-level reference: ':'Image associated with ')+c.term;img.referrerPolicy='no-referrer';img.decoding='async';stage.replaceChildren(img);credits(c);update();let settled=false;const timer=setTimeout(()=>finish(false),7000);function finish(ok){if(settled)return;settled=true;clearTimeout(timer);if(!alive(g)||stage.firstChild!==img)return;loading=false;if(!ok){failed.add(c.imgUrl);const n=choose();if(n>=0){display(n,g);return}current=-1;empty();maybeGenus(g);return}update()}img.onload=()=>finish(true);img.onerror=()=>finish(false);img.src=c.imgUrl}
+ function receive(rows,g){if(!alive(g))return;remaining=Math.max(0,remaining-1);for(const c of rows){if(hiddenAnswer&&c.level==='genus')continue;if(!candidates.some(x=>x.imgUrl===c.imgUrl))candidates.push(c)}if(current<0&&!loading){const n=choose();if(n>=0)display(n,g);else empty()}update();maybeGenus(g)}
+ function start(force=false){const g=++generation;candidates=[];failed=new Set();current=-1;loading=false;genusStarted=false;remaining=PHOTO_PROVIDERS.length;empty();for(const [id,load] of PHOTO_PROVIDERS)cachedPhotos(species,id,load,force).then(rows=>receive(rows,g))}
+ prev.onclick=()=>{const n=choose(-1);if(n>=0)display(n,generation)};next.onclick=()=>{const n=choose();if(n>=0)display(n,generation)};retry.onclick=()=>start(true);
+ // A detached panel must never receive stale image results. Start only once mounted.
+ queueMicrotask(()=>{if(figure.isConnected)start()});return figure}
+function imagePanel(d,hiddenAnswer){selection++;info.querySelectorAll('figure').forEach(f=>f.remove());info.querySelector('h2').after(createPhotoGallery(d,{hiddenAnswer}))}
+function compare(title,body,cls=''){const card=html('section',undefined,'compare '+cls);card.append(html('h3',title),html('p',body));return card}
+function showSpecies(d){const hiddenAnswer=S.quiz&&!S.revealed;syncQuiz();info.classList.toggle('quiz',hiddenAnswer);info.replaceChildren(html('div',hiddenAnswer?'TEST YOUR INTUITION':'SPECIES PROFILE','eyebrow'),html('h2',hiddenAnswer?'Mystery organism':d.common));if(hiddenAnswer){info.append(compare('Rule-breaking trait',d.clue||'This record has no mystery clue; choose the next challenge.','exception'));const b=html('button','Reveal Clade & Answer','reveal');b.onclick=()=>{S.revealed=true;syncQuiz();draw();showSpecies(d)};info.append(b);info.append(html('p','The image credit, full trait summary, and classification are restored when you reveal the answer.','help'))}else{info.append(html('div',d.species,'sci'));const bread=(S.taxonomy==='modern'?modern(d):traditional(d));info.append(html('div',['Animalia',...bread,d.species].join(' → '),'breadcrumb'));const badges=html('div');const status=html('span',STATUS[d.status][0],'tag');status.style.color=STATUS[d.status][1];badges.append(status,html('span',S.taxonomy==='modern'?'Modern molecular / cladistic':'Traditional Linnaean / course','tag'));info.append(badges);info.append(compare('01 · Expected clade rule',d.rule),compare('02 · Exception or qualification',d.trait,'exception'),compare('03 · Evolutionary & physiological mechanism',d.mechanism,'mechanism'));const research=html('section',undefined,'compare');research.append(html('h3','Research significance'),html('p',d.research));const doi=d.research.match(/DOI: (\S+)/);if(doi)research.append(link('Read primary study','https://doi.org/'+doi[1]));info.append(research);const refs=html('p',undefined,'note');refs.append(link('Species article',wikiPage(d.species)),document.createTextNode(' · '),link('NCBI taxonomy search','https://www.ncbi.nlm.nih.gov/taxonomy/?term='+encodeURIComponent(d.species)),document.createTextNode(' · '),link('Research literature','https://pubmed.ncbi.nlm.nih.gov/?term='+encodeURIComponent(d.species)));info.append(refs);appendEvidence(info,d);appendCourse(info,d);appendMechanisms(info,d);info.append(html('p','Research significance is not proof of a usable commercial or clinical application.','help'))}imagePanel(d,hiddenAnswer);info.scrollTop=0;if(!hiddenAnswer&&!S.quiz){const b=html('button','Compare with another species');b.onclick=()=>{S.pair[0]=d.id;setMode('compare')};info.append(b)}}
+/* === 5. FILTERS, SEARCH, ZOOM/PAN & QUIZ UI === */
+for(const c of CATEGORIES){const b=html('button',c);b.setAttribute('aria-pressed',String(c==='All'));b.onclick=()=>{S.filter=c;for(const btn of $('filters').children)btn.setAttribute('aria-pressed',String(btn===b));paint();hideCladeCollisions();if(S.quiz)nextQuiz();else refreshMode()};$('filters').append(b)}for(const [name,color] of Object.values(STATUS)){const item=html('span');const dot=html('span',undefined,'dot');dot.style.background=color;item.append(dot,document.createTextNode(name));$('legend').append(item)}
+function searchResults(q){if(!q)return [];return allNodes.filter(n=>n.d?matchesQuery(n,q):n.name.toLowerCase().includes(q)).sort((a,b)=>{const score=n=>n.name.toLowerCase()===q||n.d?.species.toLowerCase()===q?0:n.name.toLowerCase().startsWith(q)?1:n.d?.species.toLowerCase().startsWith(q)?2:3;return score(a)-score(b)})}
+function jump(n){if(!n||S.quiz&&!S.revealed)return;S.filter='All';for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent==='All'));unfold(n);if(!n.d)S.collapsed.delete(n.id);$('suggestions').hidden=true;S.query='';$('search').value='';$('searchstatus').textContent='';if(n.d)selectSpecies(n.d,true);else{S.selected=null;draw();showClade(n);center(n)}}
+$('search').addEventListener('input',()=>{S.query=$('search').value.trim().toLowerCase();if(S.quiz&&!S.revealed)return;const hits=searchResults(S.query);const menu=$('suggestions');menu.replaceChildren();menu.hidden=!S.query||!hits.length;$('searchstatus').textContent=S.query?`${hits.length} ${hits.length===1?'match':'matches'} (Enter to jump)`:'';for(const n of hits.slice(0,12)){const b=html('button',n.d?`${n.name} — ${n.d.species}`:n.name+' (clade)');b.onclick=()=>jump(n);menu.append(b)}if(hits.length){unfold(hits[0]);draw()}else paint()});$('search').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();jump(searchResults(S.query)[0])}if(e.key==='Escape')$('suggestions').hidden=true});document.addEventListener('pointerdown',e=>{if(!e.target.closest('.searchline'))$('suggestions').hidden=true});
+$('layout').onclick=()=>{S.layout=S.layout==='radial'?'horizontal':'radial';$('layout').textContent='Layout: '+(S.layout==='radial'?'Radial':'Horizontal');$('layout').setAttribute('aria-pressed',String(S.layout==='horizontal'));draw();fit()};$('taxonomy').onclick=()=>{S.taxonomy=S.taxonomy==='modern'?'traditional':'modern';$('taxonomy').textContent='Taxonomy: '+(S.taxonomy==='modern'?'Modern':'Traditional');$('taxonomy').setAttribute('aria-pressed',String(S.taxonomy==='traditional'));S.collapsed.clear();S.hover=null;build();draw();fit();if(S.mode!=='explore'&&!S.quiz)refreshMode();else if(S.selected)showSpecies(byId.get(S.selected).d);else welcome()};$('expand').onclick=()=>{S.collapsed.clear();draw();fit()};$('reset').onclick=()=>fit();
+function zoom(factor,x=svg.clientWidth/2,y=svg.clientHeight/2){cancelAnimationFrame(anim);let k=Math.max(.035,Math.min(4,S.scale*factor)),f=k/S.scale;S.x=x-(x-S.x)*f;S.y=y-(y-S.y)*f;S.scale=k;apply();hideCladeCollisions()}
+$('plus').onclick=()=>zoom(1.25);$('minus').onclick=()=>zoom(.8);svg.addEventListener('wheel',e=>{e.preventDefault();const r=svg.getBoundingClientRect();zoom(Math.exp(-e.deltaY*.0015),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+// Capture on the SVG only for background drags. Node pointerdown must never
+// start panning or steal the subsequent click; keyboard activation is separate.
+svg.addEventListener('pointerdown',e=>{if(e.target.closest('.node'))e.stopImmediatePropagation()},true);
+const pointers=new Map();function relative(e){const r=svg.getBoundingClientRect();return {x:e.clientX-r.left,y:e.clientY-r.top}}function pinch(){const [a,b]=[...pointers.values()];return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.hypot(a.x-b.x,a.y-b.y)}}svg.addEventListener('pointerdown',e=>{if(e.button!==0&&e.pointerType==='mouse')return;cancelAnimationFrame(anim);pointers.set(e.pointerId,relative(e));svg.setPointerCapture(e.pointerId);svg.classList.add('dragging')});svg.addEventListener('pointermove',e=>{if(!pointers.has(e.pointerId))return;const old=pointers.get(e.pointerId),now=relative(e),before=pointers.size===2?pinch():null;pointers.set(e.pointerId,now);if(pointers.size===1){S.x+=now.x-old.x;S.y+=now.y-old.y;apply()}else if(pointers.size===2){const after=pinch();S.x+=after.x-before.x;S.y+=after.y-before.y;zoom(before.d>1?after.d/before.d:1,after.x,after.y)}});function endPointer(e){pointers.delete(e.pointerId);if(!pointers.size){svg.classList.remove('dragging');hideCladeCollisions()}}svg.addEventListener('pointerup',endPointer);svg.addEventListener('pointercancel',endPointer);svg.addEventListener('lostpointercapture',endPointer);
+function nextQuiz(){let eligible=DATA.filter(d=>d.status!=='standard'&&d.status!=='correction'&&matchCategory(d)&&d.id!==S.selected&&d.clue);if(!eligible.length)eligible=DATA.filter(d=>d.status!=='standard'&&d.status!=='correction'&&matchCategory(d)&&d.clue);if(!eligible.length){S.selected=null;S.revealed=false;syncQuiz();info.replaceChildren(html('h2','No other challenge in this category'),html('p','Choose another category or reveal the current species.'));selection++;return}selectSpecies(eligible[Math.floor(Math.random()*eligible.length)],true)}$('quiz').onclick=()=>{S.quiz=!S.quiz;S.revealed=false;$('quiz').setAttribute('aria-checked',String(S.quiz));$('quiz').textContent='Quiz: '+(S.quiz?'On':'Off');$('next').hidden=!S.quiz;if(S.quiz){setMode('explore',true);$('search').value='';S.query='';$('suggestions').hidden=true;$('searchstatus').textContent='';nextQuiz()}else{syncQuiz();draw();if(S.selected)showSpecies(byId.get(S.selected).d);else welcome()}};$('next').onclick=nextQuiz;
+/* === 6. LECTURE, COMPARISON, EVIDENCE, MECHANISMS & PRESENTATION === */
+const LECTURES={
+ 'All':'All mapped and supplementary profiles',
+ 'Taxonomy deck':'Lecture 4 Bio 131 Summer.pdf — actual title slide: Lecture 2: Taxonomy. Page numbers are PDF pages.',
+ 'Cell biology deck':'Lectures 2&3 BIO131 Summer.pdf — Chapter 4, General Features of Cells. The duplicate upload has the same content.',
+ 'Chordata & Vertebrates':'Comparative chordate and vertebrate themes mapped to the BIO131 course syllabus.',
+ 'Supplementary research':'Research examples not directly mapped to the readable slides.'
+};
+const MECHANISMS={
+ 'All':'Every mechanism in this curated educational dataset.',
+ 'Secondary loss':'An inherited feature becomes reduced or absent in descendants. Compare adult gut loss, lung loss and reduced segmentation.',
+ 'Ancestral retention':'An ancestral character persists in a lineage; egg laying in monotremes is not a newly invented reptilian trait.',
+ 'Convergent evolution':'Similar functional solutions can evolve independently; similarity alone does not establish common ancestry of the derived trait.',
+ 'Symbiosis & parasitism':'Close association with another organism can reshape nutrition, anatomy and metabolism.',
+ 'Developmental timing':'Changes in the timing or progression of development alter adult form and life cycle.',
+ 'Regeneration & plasticity':'Cells and tissues change developmental states or replace lost structures; mechanisms differ among species.',
+ 'Physiological adaptation':'Specialized physiology supports particular environmental or functional demands; not every adaptation is a rule violation.',
+ 'Reproductive adaptation':'Changes in reproductive strategy, mating system or social organization.',
+ 'Feeding specialization':'Structures or physiological processes become adapted to particular sources of food.',
+ 'Taxonomic revision':'New evidence changes scientific naming or classification, rather than creating a biological exception.',
+ 'Baseline comparison':'Representative species serve as comparison points, not as claimed exceptions.'
+};
+const EVIDENCES=['All','Specific literature attached','Course / background only','Further verification needed','Debated interpretation'];
+function modeMatch(d){if(S.secondary==='All')return true;if(S.mode==='lecture')return d.course.some(c=>c.deck===S.secondary);if(S.mode==='mechanism')return d.mechanisms.includes(S.secondary);if(S.mode==='evidence')return d.evidence===S.secondary;return true}
+function syncQuiz(){const hidden=S.quiz&&!S.revealed;document.body.classList.toggle('quiz-hidden',hidden);$('quizshield').hidden=!hidden;svg.toggleAttribute('inert',hidden);svg.setAttribute('aria-hidden',String(hidden));$('search').disabled=hidden;$('suggestions').hidden=true;for(const b of $('modebar').querySelectorAll('[data-mode]'))b.disabled=S.quiz;for(const id of ['layout','taxonomy','expand'])$(id).disabled=hidden}
+function appendEvidence(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','Evidence & reading'),html('p',d.evidence));for(const r of d.sources){const item=html('div',undefined,'refitem');item.append(link(r.title,r.url),html('div',`${r.year} · ${r.kind}`,'small'),html('div',r.scope,'small'));if(r.url.startsWith('https://doi.org/'))item.append(html('div','DOI: '+r.url.slice(16),'small'));box.append(item)}if(!d.sources.length)box.append(html('p','No specific publication has been attached for this claim. Verify before presenting as settled evidence.'));box.append(html('p','Evidence labels describe reference coverage, not a formal systematic-review grade.','help'));parent.append(box)}
+function appendCourse(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','BIO131 course connections'));for(const c of d.course){box.append(html('p',c.deck+(c.pages.length?' · PDF pages '+c.pages.join(', '):'')),html('div',c.type,'small'));if(LECTURES[c.deck])box.append(html('div',LECTURES[c.deck],'small'))}parent.append(box)}
+function appendMechanisms(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','Evolutionary mechanism tags'));for(const m of d.mechanisms)box.append(html('span',m,'tag'));parent.append(box)}
+function profileButton(d){const b=html('button',d.common);b.append(html('span',d.species+' · '+STATUS[d.status][0],'small'));b.onclick=()=>selectSpecies(d,true);return b}
+function modeList(title,description,records){selection++;info.classList.remove('quiz');info.replaceChildren(html('div','LEARNING LAB','eyebrow'),html('h2',title),html('p',description),html('p',`${records.length} matching profiles · select a profile to open it.`,'refcount'));const list=html('div',undefined,'profile-list');for(const d of records)list.append(profileButton(d));if(!records.length)list.append(html('p','No species match these filters. Clear one filter to continue.'));info.append(list);info.scrollTop=0}
+let atlasPage=0;
+function renderPhotoAtlas(rows){selection++;info.classList.remove('quiz');const size=4,pages=Math.max(1,Math.ceil(rows.length/size));atlasPage=Math.min(atlasPage,pages-1);info.replaceChildren(html('div','VISUAL FIELD GUIDE','eyebrow'),html('h2','Photo atlas'),html('p','Browse every organism in the curated dataset. Images load online from four independent services; no photo downloads or API keys are needed.'),html('p',`${rows.length} species · Page ${atlasPage+1} of ${pages}`,'refcount'));const bar=html('div',undefined,'photo-tools'),back=html('button','‹ Previous page'),forward=html('button','Next page ›');back.disabled=atlasPage===0;forward.disabled=atlasPage+1>=pages;back.onclick=()=>{atlasPage--;renderPhotoAtlas(rows)};forward.onclick=()=>{atlasPage++;renderPhotoAtlas(rows)};bar.append(back,forward);info.append(bar);const grid=html('div',undefined,'atlas-grid');for(const d of rows.slice(atlasPage*size,(atlasPage+1)*size)){const cell=html('section',undefined,'atlas-cell');const b=html('button',d.common);b.onclick=()=>{setMode('explore',true);selectSpecies(d,true)};cell.append(b,html('div',d.species,'sci'),createPhotoGallery(d,{compact:true}));grid.append(cell)}info.append(grid);if(!rows.length)info.append(html('p','No matching organisms. Clear the filters.'));info.scrollTop=0}
+function refreshMode(){if(S.quiz)return;const rows=DATA.filter(d=>matchCategory(d));$('secondarysummary').textContent=`${rows.length} matching profiles`;if(S.mode==='compare'){renderCompare();return}if(S.mode==='photos'){renderPhotoAtlas(rows);return}if(S.mode==='lecture'){modeList('Lecture mode',LECTURES[S.secondary]||LECTURES.All,rows);info.append(html('p','Lecture 1 and Lecture 5 files could not be parsed; no exact rules from those decks have been certified. A related slide is not direct proof of a species claim.','scope-note'));return}if(S.mode==='mechanism'){modeList('Evolutionary mechanisms',MECHANISMS[S.secondary]||MECHANISMS.All,rows);return}if(S.mode==='evidence'){modeList('Evidence library','Specific sources, scope limitations and course references are shown in each species profile. Select a coverage category to audit the dataset.',rows);return}if(S.selected){const d=DATA.find(x=>x.id===S.selected);if(d)showSpecies(d);else welcome()}else welcome()}
+function setMode(mode,silent=false){if(mode==='photos')atlasPage=0;S.mode=mode;S.secondary='All';S.hover=null;for(const b of $('modebar').querySelectorAll('[data-mode]'))b.setAttribute('aria-pressed',String(b.dataset.mode===mode));const opts=mode==='lecture'?Object.keys(LECTURES):mode==='mechanism'?Object.keys(MECHANISMS):mode==='evidence'?EVIDENCES:[];$('secondarybar').hidden=!opts.length;$('secondarylabel').textContent=mode==='lecture'?'Course source':mode==='mechanism'?'Mechanism':'Reference coverage';$('secondaryfilter').replaceChildren();for(const o of opts){const op=html('option',o);op.value=o;$('secondaryfilter').append(op)}paint();hideCladeCollisions();if(!silent)refreshMode()}
+for(const b of $('modebar').querySelectorAll('[data-mode]'))b.onclick=()=>{if(!S.quiz)setMode(b.dataset.mode)};
+$('secondaryfilter').onchange=()=>{S.secondary=$('secondaryfilter').value;S.selected=null;S.hover=null;paint();hideCladeCollisions();refreshMode()};
+$('clearfilters').onclick=()=>{S.filter='All';S.secondary='All';S.query='';$('search').value='';$('searchstatus').textContent='';$('suggestions').hidden=true;for(const b of $('filters').children)b.setAttribute('aria-pressed',String(b.textContent==='All'));$('secondaryfilter').value='All';paint();hideCladeCollisions();refreshMode()};
+function renderCompare(){selection++;info.classList.remove('quiz');info.replaceChildren(html('div','COMPARATIVE BIOLOGY','eyebrow'),html('h2','Compare two animals'),html('p','Choose any two species or click two nodes on the tree. The next tree click fills '+(S.compareSlot===1?'B':'A')+'.'));const picks=html('div',undefined,'compare-pair');for(let i=0;i<2;i++){const label=html('label','Species '+(i?'B':'A'));const sel=html('select',undefined,'compare-select');sel.setAttribute('aria-label','Species '+(i?'B':'A'));for(const d of DATA){const opt=html('option',d.common+' — '+d.species);opt.value=d.id;sel.append(opt)}sel.value=S.pair[i];sel.onchange=()=>{S.pair[i]=sel.value;S.selected=sel.value;const n=byId.get(sel.value);unfold(n);draw();renderCompare();center(n)};label.append(sel);picks.append(label)}info.append(picks);const ds=S.pair.map(id=>DATA.find(d=>d.id===id));const photoPair=html('div',undefined,'compare-grid photo-pair');for(const d of ds){const cell=html('div');cell.append(html('strong',d.common),createPhotoGallery(d,{compact:true}));photoPair.append(cell)}info.append(photoPair);const paths=ds.map(d=>S.taxonomy==='modern'?modern(d):traditional(d));let shared='Animalia';for(let i=0;i<Math.min(paths[0].length,paths[1].length)&&paths[0][i]===paths[1][i];i++)shared=paths[0][i];info.append(html('p','Most specific shared group in this displayed hierarchy: '+shared,'scope-note'));for(const [title,key] of [['Species','species'],['Expected clade rule','rule'],['Trait / exception','trait'],['Evolutionary mechanism','mechanism'],['Research significance','research'],['Evidence coverage','evidence']]){info.append(html('h3',title));const grid=html('div',undefined,'compare-grid');for(const d of ds){const col=html('div');col.append(html('p',d[key]));grid.append(col)}info.append(grid)}const sharedM=ds[0].mechanisms.filter(m=>ds[1].mechanisms.includes(m));info.append(html('p','Shared mechanism tags: '+(sharedM.join(', ')||'None in the current curation')+'. Shared tags do not establish homology.','scope-note'));for(let i=0;i<2;i++){const d=ds[i],b=html('button','Open '+d.common+' profile');b.onclick=()=>{setMode('explore',true);selectSpecies(d,true)};info.append(b)}info.scrollTop=0}
+function setPresentation(on){S.presentation=on;document.body.classList.toggle('presentation',on);$('present').setAttribute('aria-pressed',String(on));$('present').textContent=on?'Exit presentation':'Present ⛶';requestAnimationFrame(()=>fit(false))}
+$('present').onclick=async()=>{if(S.presentation){setPresentation(false);if(document.fullscreenElement)try{await document.exitFullscreen()}catch{};return}setPresentation(true);if(document.documentElement.requestFullscreen)try{await document.documentElement.requestFullscreen()}catch{/* CSS presentation mode remains available. */}};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&S.presentation)setPresentation(false)});document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.presentation&&!document.fullscreenElement)setPresentation(false)});
+// Keep labels non-overlapping after every panning/zoom gesture. Coalesce work to one animation frame.
+let labelFrame=0;const originalApply=apply;apply=function(){originalApply();cancelAnimationFrame(labelFrame);labelFrame=requestAnimationFrame(()=>{if(!S.quiz||S.revealed)hideCladeCollisions()})};
+const originalWelcome=welcome;welcome=function(){originalWelcome();const actions=html('div',undefined,'mode-actions');for(const [mode,label] of [['lecture','Study by lecture'],['compare','Compare animals'],['evidence','Audit evidence'],['mechanism','Explore mechanisms']]){const b=html('button',label);b.onclick=()=>setMode(mode);actions.append(b)}info.append(actions,html('p','Labels appear progressively as you zoom. Search finds every species, even when a label is hidden to prevent collisions.','scope-note'));const note=html('p',undefined,'help');note.append(link('Phylogeny reference: Delsuc et al. (2006)','https://doi.org/10.1038/nature04336'),document.createTextNode(' · '),link('Image API documentation','https://www.mediawiki.org/wiki/API:Pageimages'));info.append(note)};
+
+// Verify nonempty fields, unique identifiers, valid categories and status.
+function validate(){const keys=['id','common','species','path','status','categories','rule','trait','mechanism','research','mechanisms','course','evidence'];const ids=new Set();for(const d of DATA){if(ids.has(d.id)||keys.some(k=>!d[k]||!d[k].length)||!STATUS[d.status]||d.categories.some(c=>!CATEGORIES.includes(c)))throw Error('Invalid dataset record '+d.id);ids.add(d.id)}return ids.size}validate();build();draw();fit(false);welcome();let size;new ResizeObserver(()=>{const next=[svg.clientWidth,svg.clientHeight].join('x');if(next!==size){size=next;fit(false)}}).observe(svg);
+</script>
+</body>
+</html>
