@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="BIO131 interactive animal taxonomy and evolutionary exceptions explorer.">
+<meta name="description" content="BIO212 interactive animal taxonomy and evolutionary exceptions explorer.">
 <title>Animalia | Rule-Breakers Explorer — Photo Edition</title>
 <style>
 /* === 1. THEME & RESPONSIVE LAYOUT CSS === */
@@ -69,11 +69,49 @@ body{-webkit-text-size-adjust:100%}
   h1{font-size:17px}
   #info h2{font-size:20px}
 }
+/* === MOBILE CONTROLS DRAWER, BIGGER TREE, CLEANER LABELS ===
+   Paste at the very END of the <style> block (after the earlier mobile block). */
+
+/* Label halo: colour only. Its width stays scale-compensated by the JS (--text-outline). */
+.node text,.node .cladeLabel{stroke:#08121b}
+
+#mobileDrawerBtn{display:none}
+
+@media (max-width:760px){
+  /* --- Controls drawer ---
+     The page has <header><div class="top">brand + topbuttons</div> searchline, modebar, pills, secondarybar</header>.
+     The secondary filter bar is NOT hidden: Lecture/Evidence/Mechanisms need it after the drawer auto-closes.
+     #next stays visible so quiz mode keeps its "Next challenge" button. */
+  .top .brand{width:100%;gap:8px}
+  .top .brand>div:nth-child(2){min-width:0}
+  #mobileDrawerBtn{display:inline-flex;align-items:center;flex:none;margin-left:auto;min-height:36px;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;color:#c3fff3;background:#204b48;border-color:var(--teal)}
+  header:not(.controls-open) .topbuttons>button:not(#next),
+  header:not(.controls-open) .searchline,
+  header:not(.controls-open) .modebar,
+  header:not(.controls-open) .pills{display:none}
+
+  /* --- Bigger tree ---
+     Set the grid ROW (not the section height) and use dvh. The row is a fixed size, so opening the
+     drawer never resizes the canvas (a resize would trigger fit() and reset zoom/pan). The info
+     panel absorbs the change instead. These also replace the old short-screen scrolling layout. */
+  body{height:100dvh;min-height:0;overflow:hidden}
+  main{min-height:0;grid-template-rows:58dvh minmax(0,1fr)}
+
+  /* --- Stats chip: solid background, no gesture hint --- */
+  .hud{background:#08121bf0;padding:4px 9px;border-radius:8px}
+  .hud small{display:none}
+
+  /* --- Color Key pill (the base .legend rule has pointer-events:none, so re-enable it) --- */
+  .legend{pointer-events:auto;cursor:pointer;max-width:112px;max-height:28px;overflow:hidden;padding:5px 9px;background:#08121bf2;border:1px solid var(--border);transition:max-width .25s,max-height .25s}
+  .legend::before{content:"Color Key ▾";flex:0 0 100%;font-size:11px;font-weight:700;line-height:16px;color:var(--teal)}
+  .legend.open{max-width:calc(100% - 64px);max-height:220px}
+  .legend.open::before{content:"Color Key ▴";margin-bottom:2px}
+}
 </style>
 </head>
 <body>
 <header>
-<div class="top"><div class="brand"><div class="logo" aria-hidden="true">✳</div><div><div class="eyebrow">BIO131 · EVOLUTION LAB / V2</div><h1>Animalia Rule-Breakers</h1><div class="sub">Explore inherited traits, exceptions and evolutionary mechanisms.</div></div></div><div class="topbuttons"><button id="layout" aria-pressed="false">Layout: Radial</button><button id="taxonomy" aria-pressed="false">Taxonomy: Modern</button><button id="quiz" role="switch" aria-checked="false">Quiz: Off</button><button id="expand">Expand all</button><button id="next" hidden>Next challenge</button></div></div>
+<div class="top"><div class="brand"><div class="logo" aria-hidden="true">✳</div><div><div class="eyebrow">BIO212 · EVOLUTION LAB / V2</div><h1>Animalia Rule-Breakers</h1><div class="sub">Explore inherited traits, exceptions and evolutionary mechanisms.</div></div></div><div class="topbuttons"><button id="layout" aria-pressed="false">Layout: Radial</button><button id="taxonomy" aria-pressed="false">Taxonomy: Modern</button><button id="quiz" role="switch" aria-checked="false">Quiz: Off</button><button id="expand">Expand all</button><button id="next" hidden>Next challenge</button></div></div>
 <div class="searchline"><label class="sr-only" for="search">Find an organism or clade</label><input id="search" type="search" placeholder="Search common name, species or clade…" autocomplete="off" aria-controls="suggestions"><span id="searchstatus" aria-live="polite"></span><div id="suggestions" hidden></div></div>
 <div class="modebar" id="modebar" aria-label="Learning modes"><button data-mode="explore" aria-pressed="true">Explore</button><button data-mode="lecture" aria-pressed="false">Lecture</button><button data-mode="compare" aria-pressed="false">Compare</button><button data-mode="evidence" aria-pressed="false">Evidence</button><button data-mode="mechanism" aria-pressed="false">Mechanisms</button><button data-mode="photos" aria-pressed="false">Photo Atlas</button><button id="present" aria-pressed="false">Present ⛶</button></div><div id="filters" class="pills" aria-label="Exception categories"></div><div class="secondarybar" id="secondarybar" hidden><label id="secondarylabel" for="secondaryfilter"></label><select id="secondaryfilter"></select><span id="secondarysummary" aria-live="polite"></span><button id="clearfilters">Clear filters</button></div>
 </header>
@@ -135,7 +173,7 @@ const DATA = [
     "categories": [
       "Metabolism & Thermoregulation"
     ],
-    "rule": "Nearly all sponges are suspension feeders (BIO131 taxonomy deck, p. 23).",
+    "rule": "Nearly all sponges are suspension feeders (BIO212 taxonomy deck, p. 23).",
     "clue": "This deep-sea animal catches small crustaceans with hooked skeletal structures rather than relying on suspended food particles.",
     "trait": "Carnivorous feeding is a departure from typical suspension feeding, but the lecture already says nearly all sponges, not all.",
     "mechanism": "Deep-sea feeding specialization enables prey capture in low-particle environments; do not assume all cladorhizids lose their aquiferous system.",
@@ -1228,7 +1266,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1237,7 +1275,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1269,7 +1307,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1309,7 +1347,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1318,7 +1356,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1350,7 +1388,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1390,7 +1428,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1399,7 +1437,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1431,7 +1469,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1440,7 +1478,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1472,7 +1510,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1481,7 +1519,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1514,7 +1552,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1562,7 +1600,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1604,7 +1642,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1647,7 +1685,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1697,7 +1735,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1706,7 +1744,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1741,7 +1779,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1786,7 +1824,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1830,7 +1868,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1875,7 +1913,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1884,7 +1922,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -1920,7 +1958,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1967,7 +2005,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -1976,7 +2014,7 @@ const DATA = [
         "year": 2018,
         "url": "https://openstax.org/books/biology-2e/pages/29-introduction",
         "kind": "Textbook background",
-        "scope": "General chordate and vertebrate clade context for BIO131 course comparison."
+        "scope": "General chordate and vertebrate clade context for BIO212 course comparison."
       }
     ],
     "evidence": "Course / background only"
@@ -2013,7 +2051,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2062,7 +2100,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2110,7 +2148,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2165,7 +2203,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2264,7 +2302,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2314,7 +2352,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2362,7 +2400,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2411,7 +2449,7 @@ const DATA = [
       {
         "deck": "Chordata & Vertebrates",
         "pages": [],
-        "type": "BIO131 comparative syllabus theme"
+        "type": "BIO212 comparative syllabus theme"
       }
     ],
     "sources": [
@@ -2459,14 +2497,14 @@ function hideCladeCollisions(){const groups=[...$('nodes').children];const vp=sv
 function matchCategory(d){return (S.filter==='All'||(d.status!=='standard'&&d.categories.includes(S.filter)))&&modeMatch(d)}
 function matchesQuery(n,q){if(!q)return true;const a=n.d?[n.name,n.d.species,...Object.keys(SYNONYMS).filter(k=>SYNONYMS[k]===n.d.species),...n.d.path,...modern(n.d),...traditional(n.d)]:[n.name];return a.some(v=>v.toLowerCase().includes(q))}
 function paint(){const keep=new Set();let matches=0;for(const n of allNodes){if(n.d&&matchCategory(n.d)&&matchesQuery(n,S.query)){matches++;ancestors(n).forEach(a=>keep.add(a.id))}}const active=byId.get(S.hover||S.selected);const lineage=new Set(active?ancestors(active).map(n=>n.id):[]);for(const e of $('nodes').children){const id=e.dataset.id;e.classList.toggle('dim',!keep.has(id)&&!lineage.has(id));e.classList.toggle('lineage',lineage.has(id));e.classList.toggle('selected',id===S.selected)}for(const e of $('links').children){const id=e.dataset.id;e.classList.toggle('dim',!keep.has(id)&&!lineage.has(id));e.classList.toggle('lineage',lineage.has(id))}$('stats').textContent=`${matches} / ${DATA.length} species · ${visible.filter(n=>n.d).length} expanded`;}
-function apply(){world.setAttribute('transform',`translate(${S.x} ${S.y}) scale(${S.scale})`);const k=Math.max(.035,S.scale),mobile=svg.clientWidth<500;const size=Math.max(mobile?7:9,Math.min(15,16*k));world.style.setProperty('--leaf-size',size/k+'px');world.style.setProperty('--clade-size',Math.max(mobile?7:9,Math.min(14,15*k))/k+'px');world.style.setProperty('--text-outline',2/k+'px');world.style.setProperty('--toggle-size',Math.min(12,Math.max(6,14*k))/k+'px');for(const g of $('nodes').children){const n=byId.get(g.dataset.id),mark=g.querySelector('.mark'),hit=g.querySelector('.hit'),label=g.querySelector('.leafLabel,.cladeLabel');const r=Math.max(n.d?3:5,Math.min(n===root?10:8,(n===root?12:n.d?7:8)*k));mark.setAttribute('r',r/k);hit.setAttribute('r',Math.max(10,Math.min(22,22*k))/k);if(n===root){label.setAttribute('y',-(r+11)/k)}else{const flip=S.layout==='radial'&&Math.cos(n.angle)<0;label.setAttribute('x',(flip?-1:1)*(r+4)/k);label.setAttribute('dy',size*.32/k)}}}
+function apply(){world.setAttribute('transform',`translate(${S.x} ${S.y}) scale(${S.scale})`);const k=Math.max(.035,S.scale),mobile=svg.clientWidth<500;const size=Math.max(mobile?10:9,Math.min(15,16*k));world.style.setProperty('--leaf-size',size/k+'px');world.style.setProperty('--clade-size',Math.max(mobile?10:9,Math.min(14,15*k))/k+'px');world.style.setProperty('--text-outline',3/k+'px');world.style.setProperty('--toggle-size',Math.min(12,Math.max(6,14*k))/k+'px');for(const g of $('nodes').children){const n=byId.get(g.dataset.id),mark=g.querySelector('.mark'),hit=g.querySelector('.hit'),label=g.querySelector('.leafLabel,.cladeLabel');const r=Math.max(n.d?3:5,Math.min(n===root?10:8,(n===root?12:n.d?7:8)*k));mark.setAttribute('r',r/k);hit.setAttribute('r',Math.max(10,Math.min(22,22*k))/k);if(n===root){label.setAttribute('y',-(r+11)/k)}else{const flip=S.layout==='radial'&&Math.cos(n.angle)<0;label.setAttribute('x',(flip?-1:1)*(r+4)/k);label.setAttribute('dy',size*.33/k)}}}
 function moveTo(x,y,scale,animate=true){cancelAnimationFrame(anim);scale=Math.max(.035,Math.min(4,scale));const sx=S.x,sy=S.y,ss=S.scale;if(!animate||reduced){Object.assign(S,{x,y,scale});apply();hideCladeCollisions();return}const t0=performance.now();function tick(t){let u=Math.max(0,Math.min(1,(t-t0)/220)),k=1-(1-u)**3;Object.assign(S,{x:sx+(x-sx)*k,y:sy+(y-sy)*k,scale:ss+(scale-ss)*k});apply();if(u<1)anim=requestAnimationFrame(tick);else hideCladeCollisions()}anim=requestAnimationFrame(tick)}
 function fit(animate=true){const w=svg.clientWidth,h=svg.clientHeight;if(!w||!h)return;const xs=visible.map(n=>n.x),ys=visible.map(n=>n.y);const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);const nodeW=Math.max(1,maxX-minX),nodeH=Math.max(1,maxY-minY);const mobile=w<500,margin=mobile?26:40,labelRoom=mobile?115:155;if(S.layout==='radial'){const availW=Math.max(60,w-margin*2-Math.min(90,w*.13)*2),availH=Math.max(60,h-margin*2-Math.min(65,h*.12)*2);const k=Math.min(availW/nodeW,availH/nodeH,1);moveTo(w/2-(minX+maxX)/2*k,h/2-(minY+maxY)/2*k,k,animate)}else{const leftRoom=mobile?24:36;const availW=Math.max(60,w-margin*2-leftRoom-labelRoom),availH=Math.max(60,h-margin*2-24);const k=Math.min(availW/nodeW,availH/nodeH,1);moveTo((w+leftRoom-labelRoom)/2-(minX+maxX)/2*k,h/2-(minY+maxY)/2*k,k,animate)}}
 function center(n){const k=Math.min(1.25,Math.max(.65,S.scale));moveTo(svg.clientWidth/2-n.x*k,svg.clientHeight/2-n.y*k,k)}
 function activate(n){if(S.quiz&&!S.revealed)return;if(n.d){selectSpecies(n.d);return}if(S.collapsed.has(n.id))S.collapsed.delete(n.id);else S.collapsed.add(n.id);if(S.selected&&ancestors(byId.get(S.selected)).some(a=>a.id===n.id)&&S.collapsed.has(n.id)){S.selected=null;selection++;}S.hover=null;draw();showClade(n);if(S.collapsed.has(n.id))fit();}
 function selectSpecies(d,focus=false){if(S.mode==='compare'&&!S.quiz){S.pair[S.compareSlot||0]=d.id;S.compareSlot=1-(S.compareSlot||0);S.selected=d.id;draw();renderCompare();if(focus)center(byId.get(d.id));return;}S.selected=d.id;S.hover=null;S.revealed=false;const n=byId.get(d.id);unfold(n);draw();showSpecies(d);if(focus)center(n)}
 function showClade(n){if(S.quiz&&!S.revealed)return;if(S.mode==='compare'){renderCompare();return;}selection++;info.classList.remove('quiz');info.replaceChildren(html('div','TAXONOMIC GROUP','eyebrow'),html('h2',n.name),html('p',ancestors(n).reverse().map(a=>a.name).join(' → '),'breadcrumb'),html('p',`${descendants(n).length} species in this curated dataset. Click the branch again to ${S.collapsed.has(n.id)?'expand':'collapse'} it.`));const section=html('div',undefined,'info-actions');for(const d of descendants(n)){const b=html('button',S.quiz?'Mystery species':d.common);b.onclick=()=>selectSpecies(d,true);section.append(b)}info.append(section)}
-function welcome(){selection++;info.classList.remove('quiz');info.replaceChildren(html('div','FIELD GUIDE / BIO131','eyebrow'),html('h2','Explore the animal kingdom'),html('p','Select any species to open its photograph, classification, expected textbook trait, exception, and evolutionary explanation.'),html('p','Click a clade to fold or unfold its descendants. Search for a species to bring it into view. Switch between a modern nested cladistic view and a simplified traditional course hierarchy.'),html('p','This is a curated educational taxonomy, not a complete time-calibrated phylogeny. Unresolved deep animal branches are intentionally simplified; branch lengths indicate layout only.','note'));const b=html('button','Explore Platypus');b.onclick=()=>selectSpecies(DATA.find(d=>d.common==='Platypus'),true);info.append(b);const c=html('p','Scientific evidence and course material are summarized; a “rule-breaker” may be an acknowledged exception, a qualification, or a correction rather than a violation of a universal law.','help');info.append(c);const p=html('p');p.append(link('Lifemap design inspiration','https://doi.org/10.1371/journal.pbio.2001624'));info.append(p)}
+function welcome(){selection++;info.classList.remove('quiz');info.replaceChildren(html('div','FIELD GUIDE / BIO212','eyebrow'),html('h2','Explore the animal kingdom'),html('p','Select any species to open its photograph, classification, expected textbook trait, exception, and evolutionary explanation.'),html('p','Click a clade to fold or unfold its descendants. Search for a species to bring it into view. Switch between a modern nested cladistic view and a simplified traditional course hierarchy.'),html('p','This is a curated educational taxonomy, not a complete time-calibrated phylogeny. Unresolved deep animal branches are intentionally simplified; branch lengths indicate layout only.','note'));const b=html('button','Explore Platypus');b.onclick=()=>selectSpecies(DATA.find(d=>d.common==='Platypus'),true);info.append(b);const c=html('p','Scientific evidence and course material are summarized; a “rule-breaker” may be an acknowledged exception, a qualification, or a correction rather than a violation of a universal law.','help');info.append(c);const p=html('p');p.append(link('Lifemap design inspiration','https://doi.org/10.1371/journal.pbio.2001624'));info.append(p)}
 /* === 4. ONLINE PHOTO GALLERY: WIKIMEDIA, INATURALIST & GBIF === */
 const imageCache=new Map(), pendingPhotoRequests=[];
 let activePhotoRequests=0;
@@ -2527,8 +2565,8 @@ function nextQuiz(){let eligible=DATA.filter(d=>d.status!=='standard'&&d.status!
 const LECTURES={
  'All':'All mapped and supplementary profiles',
  'Taxonomy deck':'Lecture 4 Bio 131 Summer.pdf — actual title slide: Lecture 2: Taxonomy. Page numbers are PDF pages.',
- 'Cell biology deck':'Lectures 2&3 BIO131 Summer.pdf — Chapter 4, General Features of Cells. The duplicate upload has the same content.',
- 'Chordata & Vertebrates':'Comparative chordate and vertebrate themes mapped to the BIO131 course syllabus.',
+ 'Cell biology deck':'Lectures 2&3 BIO212 Summer.pdf — Chapter 4, General Features of Cells. The duplicate upload has the same content.',
+ 'Chordata & Vertebrates':'Comparative chordate and vertebrate themes mapped to the BIO212 course syllabus.',
  'Supplementary research':'Research examples not directly mapped to the readable slides.'
 };
 const MECHANISMS={
@@ -2549,7 +2587,7 @@ const EVIDENCES=['All','Specific literature attached','Course / background only'
 function modeMatch(d){if(S.secondary==='All')return true;if(S.mode==='lecture')return d.course.some(c=>c.deck===S.secondary);if(S.mode==='mechanism')return d.mechanisms.includes(S.secondary);if(S.mode==='evidence')return d.evidence===S.secondary;return true}
 function syncQuiz(){const hidden=S.quiz&&!S.revealed;document.body.classList.toggle('quiz-hidden',hidden);$('quizshield').hidden=!hidden;svg.toggleAttribute('inert',hidden);svg.setAttribute('aria-hidden',String(hidden));$('search').disabled=hidden;$('suggestions').hidden=true;for(const b of $('modebar').querySelectorAll('[data-mode]'))b.disabled=S.quiz;for(const id of ['layout','taxonomy','expand'])$(id).disabled=hidden}
 function appendEvidence(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','Evidence & reading'),html('p',d.evidence));for(const r of d.sources){const item=html('div',undefined,'refitem');item.append(link(r.title,r.url),html('div',`${r.year} · ${r.kind}`,'small'),html('div',r.scope,'small'));if(r.url.startsWith('https://doi.org/'))item.append(html('div','DOI: '+r.url.slice(16),'small'));box.append(item)}if(!d.sources.length)box.append(html('p','No specific publication has been attached for this claim. Verify before presenting as settled evidence.'));box.append(html('p','Evidence labels describe reference coverage, not a formal systematic-review grade.','help'));parent.append(box)}
-function appendCourse(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','BIO131 course connections'));for(const c of d.course){box.append(html('p',c.deck+(c.pages.length?' · PDF pages '+c.pages.join(', '):'')),html('div',c.type,'small'));if(LECTURES[c.deck])box.append(html('div',LECTURES[c.deck],'small'))}parent.append(box)}
+function appendCourse(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','BIO212 course connections'));for(const c of d.course){box.append(html('p',c.deck+(c.pages.length?' · PDF pages '+c.pages.join(', '):'')),html('div',c.type,'small'));if(LECTURES[c.deck])box.append(html('div',LECTURES[c.deck],'small'))}parent.append(box)}
 function appendMechanisms(parent,d){const box=html('section',undefined,'compare');box.append(html('h3','Evolutionary mechanism tags'));for(const m of d.mechanisms)box.append(html('span',m,'tag'));parent.append(box)}
 function profileButton(d){const b=html('button',d.common);b.append(html('span',d.species+' · '+STATUS[d.status][0],'small'));b.onclick=()=>selectSpecies(d,true);return b}
 function modeList(title,description,records){selection++;info.classList.remove('quiz');info.replaceChildren(html('div','LEARNING LAB','eyebrow'),html('h2',title),html('p',description),html('p',`${records.length} matching profiles · select a profile to open it.`,'refcount'));const list=html('div',undefined,'profile-list');for(const d of records)list.append(profileButton(d));if(!records.length)list.append(html('p','No species match these filters. Clear one filter to continue.'));info.append(list);info.scrollTop=0}
@@ -2570,6 +2608,40 @@ const originalWelcome=welcome;welcome=function(){originalWelcome();const actions
 
 // Verify nonempty fields, unique identifiers, valid categories and status.
 function validate(){const keys=['id','common','species','path','status','categories','rule','trait','mechanism','research','mechanisms','course','evidence'];const ids=new Set();for(const d of DATA){if(ids.has(d.id)||keys.some(k=>!d[k]||!d[k].length)||!STATUS[d.status]||d.categories.some(c=>!CATEGORIES.includes(c)))throw Error('Invalid dataset record '+d.id);ids.add(d.id)}return ids.size}validate();build();draw();fit(false);welcome();let size;new ResizeObserver(()=>{const next=[svg.clientWidth,svg.clientHeight].join('x');if(next!==size){size=next;fit(false)}}).observe(svg);
+/* === MOBILE CONTROLS DRAWER + COLOR KEY ===
+   Paste at the very END of the existing <script> block, just before </script>. */
+(function(){
+  const header=document.querySelector('header'),brand=header&&header.querySelector('.brand');
+  if(!brand||document.getElementById('mobileDrawerBtn'))return;
+  const mobile=matchMedia('(max-width:760px)');
+
+  const btn=document.createElement('button');
+  btn.id='mobileDrawerBtn';btn.type='button';btn.textContent='Controls ▾';
+  btn.setAttribute('aria-expanded','false');
+  brand.append(btn);
+
+  const setOpen=open=>{
+    header.classList.toggle('controls-open',open);
+    btn.textContent=open?'Close ▴':'Controls ▾';
+    btn.setAttribute('aria-expanded',String(open));
+  };
+  btn.addEventListener('click',()=>setOpen(!header.classList.contains('controls-open')));
+
+  // Close once a choice is made, so the result is visible (the info panel is covered while it is open)
+  header.addEventListener('click',e=>{
+    if(mobile.matches&&e.target.closest('#modebar button,#filters button,#suggestions button,#quiz'))setOpen(false);
+  });
+  document.getElementById('search').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&mobile.matches)setOpen(false);
+  });
+
+  // Color Key pill: re-run label collision hiding after the legend finishes resizing
+  const legend=document.getElementById('legend');
+  if(legend)legend.addEventListener('click',()=>{
+    legend.classList.toggle('open');
+    setTimeout(hideCladeCollisions,300);
+  });
+})();
 </script>
 </body>
 </html>
