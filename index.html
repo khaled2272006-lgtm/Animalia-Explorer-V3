@@ -2641,6 +2641,54 @@ function validate(){const keys=['id','common','species','path','status','categor
     setTimeout(hideCladeCollisions,300);
   });
 })();
+// === CLADE LABELS AVOID NODE CIRCLES ===
+// A clade label is hidden while the circle of any other node touches its text. Zoom in and it appears.
+// Species labels are never hidden by this rule. Set PAD to 0 if too many clade labels disappear.
+hideCladeCollisions=function(){
+  const PAD=1.5;
+  const groups=[...$('nodes').children];
+  const vp=svg.getBoundingClientRect();
+  const placed=[...document.querySelectorAll('.canvas .hud,.canvas .legend,.canvas .viewport')].filter(e=>e.getClientRects().length).map(e=>e.getBoundingClientRect());
+
+  // Screen centre and radius of every visible (not dimmed) node circle
+  const circles=[];
+  for(const g of groups){
+    if(g.classList.contains('dim'))continue;
+    const b=g.querySelector('.mark').getBoundingClientRect();
+    circles.push({g,x:(b.left+b.right)/2,y:(b.top+b.bottom)/2,r:b.width/2});
+  }
+
+  // Exact test against the (possibly rotated) text box, not its bigger axis-aligned bounding rect
+  const touchesCircle=(g,label,box)=>{
+    try{
+      const m=label.getScreenCTM();
+      if(!m)return false;
+      const bb=label.getBBox(),inv=m.inverse(),s=Math.hypot(m.a,m.b)||1;
+      for(const c of circles){
+        if(c.g===g)continue;
+        if(c.x+c.r<box.left-PAD||c.x-c.r>box.right+PAD||c.y+c.r<box.top-PAD||c.y-c.r>box.bottom+PAD)continue;
+        const lx=inv.a*c.x+inv.c*c.y+inv.e,ly=inv.b*c.x+inv.d*c.y+inv.f;
+        const dx=Math.max(bb.x-lx,0,lx-bb.x-bb.width),dy=Math.max(bb.y-ly,0,ly-bb.y-bb.height);
+        const rr=(c.r+PAD)/s;
+        if(dx*dx+dy*dy<rr*rr)return true;
+      }
+    }catch{}
+    return false;
+  };
+
+  const score=g=>{const n=byId.get(g.dataset.id);return n.id===S.selected?0:n===root?1:S.collapsed.has(n.id)?2:!n.d&&n.depth<=3?3:n.d&&!g.classList.contains('dim')?4:n.d?6:7};
+  groups.sort((a,b)=>score(a)-score(b));
+  for(const g of groups){
+    const l=g.querySelector('.leafLabel,.cladeLabel');
+    l.classList.remove('suppressed');
+    const r=l.getBoundingClientRect();
+    const off=r.left<vp.left+2||r.right>vp.right-2||r.top<vp.top+2||r.bottom>vp.bottom-2;
+    const hitsLabel=placed.some(q=>r.left<q.right+3&&r.right>q.left-3&&r.top<q.bottom+3&&r.bottom>q.top-3);
+    const hitsCircle=l.classList.contains('cladeLabel')&&touchesCircle(g,l,r);
+    if(off||hitsLabel||hitsCircle)l.classList.add('suppressed');else placed.push(r);
+  }
+};
+hideCladeCollisions();
 </script>
 </body>
 </html>
