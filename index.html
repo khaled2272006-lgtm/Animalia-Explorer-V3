@@ -2608,8 +2608,7 @@ const originalWelcome=welcome;welcome=function(){originalWelcome();const actions
 
 // Verify nonempty fields, unique identifiers, valid categories and status.
 function validate(){const keys=['id','common','species','path','status','categories','rule','trait','mechanism','research','mechanisms','course','evidence'];const ids=new Set();for(const d of DATA){if(ids.has(d.id)||keys.some(k=>!d[k]||!d[k].length)||!STATUS[d.status]||d.categories.some(c=>!CATEGORIES.includes(c)))throw Error('Invalid dataset record '+d.id);ids.add(d.id)}return ids.size}validate();build();draw();fit(false);welcome();let size;new ResizeObserver(()=>{const next=[svg.clientWidth,svg.clientHeight].join('x');if(next!==size){size=next;fit(false)}}).observe(svg);
-/* === MOBILE CONTROLS DRAWER + COLOR KEY ===
-   Paste at the very END of the existing <script> block, just before </script>. */
+
 (function(){
   const header=document.querySelector('header'),brand=header&&header.querySelector('.brand');
   if(!brand||document.getElementById('mobileDrawerBtn'))return;
