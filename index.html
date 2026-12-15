@@ -3081,8 +3081,7 @@ hideCladeCollisions();
     }
   };
 })();
-
-   (function(){
+(function(){
   var bar = document.getElementById('lobebar');
   var nodesG = document.getElementById('nodes');
   if (!bar || !nodesG || typeof draw !== 'function') return;
@@ -3097,7 +3096,35 @@ hideCladeCollisions();
     guide = document.createElementNS(svgNS, 'g');
     guide.setAttribute('id', 'tree-split-guide');
     guide.setAttribute('pointer-events', 'none');
-    nodesG.parentNode.insertBefore(guide, nodesG);
+    nodesG.parentNode.appendChild(guide);
+  }
+
+  function makeBadge(cx, yBox, w, h, borderCol, textCol, label) {
+    var g = document.createElementNS(svgNS, 'g');
+    var rect = document.createElementNS(svgNS, 'rect');
+    rect.setAttribute('x', cx - w / 2);
+    rect.setAttribute('y', yBox);
+    rect.setAttribute('width', w);
+    rect.setAttribute('height', h);
+    rect.setAttribute('rx', '9');
+    rect.setAttribute('fill', '#08121b');
+    rect.setAttribute('fill-opacity', '0.96');
+    rect.setAttribute('stroke', borderCol);
+    rect.setAttribute('stroke-width', '2.5');
+
+    var txt = document.createElementNS(svgNS, 'text');
+    txt.setAttribute('x', cx);
+    txt.setAttribute('y', yBox + h * 0.68);
+    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('fill', textCol);
+    txt.setAttribute('font-size', '20');
+    txt.setAttribute('font-weight', '800');
+    txt.setAttribute('letter-spacing', '0.06em');
+    txt.textContent = label;
+
+    g.appendChild(rect);
+    g.appendChild(txt);
+    return g;
   }
 
   function updateTreeSplit() {
@@ -3121,42 +3148,47 @@ hideCladeCollisions();
     var botTip = tips[split];
     if (typeof topTip.y !== 'number' || typeof botTip.y !== 'number') return;
 
+    var minX = 0, maxX = 500;
+    for (var i = 0; i < visible.length; i++) {
+      if (typeof visible[i].x === 'number') {
+        if (visible[i].x < minX) minX = visible[i].x;
+        if (visible[i].x > maxX) maxX = visible[i].x;
+      }
+    }
+
     var yMid = (topTip.y + botTip.y) / 2;
-    var xStart = -15;
-    var xEnd = Math.max(topTip.x || 300, botTip.x || 300) + 175;
+    var xStart = minX - 30;
+    var xEnd = maxX + 210;
+    var xCenter = (xStart + xEnd) / 2;
+
+    var lineHalo = document.createElementNS(svgNS, 'line');
+    lineHalo.setAttribute('x1', xStart);
+    lineHalo.setAttribute('y1', yMid);
+    lineHalo.setAttribute('x2', xEnd);
+    lineHalo.setAttribute('y2', yMid);
+    lineHalo.setAttribute('stroke', '#08121b');
+    lineHalo.setAttribute('stroke-width', '7');
 
     var line = document.createElementNS(svgNS, 'line');
     line.setAttribute('x1', xStart);
     line.setAttribute('y1', yMid);
     line.setAttribute('x2', xEnd);
     line.setAttribute('y2', yMid);
-    line.setAttribute('stroke', '#3b586e');
-    line.setAttribute('stroke-width', '1.2');
-    line.setAttribute('stroke-dasharray', '5,5');
+    line.setAttribute('stroke', '#8cb3d1');
+    line.setAttribute('stroke-width', '3');
+    line.setAttribute('stroke-dasharray', '12,8');
 
-    var lblTop = document.createElementNS(svgNS, 'text');
-    lblTop.setAttribute('x', xEnd);
-    lblTop.setAttribute('y', yMid - 6);
-    lblTop.setAttribute('text-anchor', 'end');
-    lblTop.setAttribute('fill', '#f4cc78');
-    lblTop.setAttribute('font-size', '10.5');
-    lblTop.setAttribute('font-weight', '700');
-    lblTop.setAttribute('letter-spacing', '0.06em');
-    lblTop.textContent = '\u25B2 INVERTEBRATES';
+    var total = (typeof DATA !== 'undefined') ? DATA.length : 54;
+    var vertCount = (typeof DATA !== 'undefined') ? DATA.filter(isVert).length : 25;
+    var invCount = total - vertCount;
 
-    var lblBot = document.createElementNS(svgNS, 'text');
-    lblBot.setAttribute('x', xEnd);
-    lblBot.setAttribute('y', yMid + 14);
-    lblBot.setAttribute('text-anchor', 'end');
-    lblBot.setAttribute('fill', '#5ce0c8');
-    lblBot.setAttribute('font-size', '10.5');
-    lblBot.setAttribute('font-weight', '700');
-    lblBot.setAttribute('letter-spacing', '0.06em');
-    lblBot.textContent = '\u25BC VERTEBRATES';
+    var topBadge = makeBadge(xCenter, yMid - 44, 330, 36, '#f4cc78', '#f4cc78', '\u25B2 INVERTEBRATES (' + invCount + ')');
+    var botBadge = makeBadge(xCenter, yMid + 8, 300, 36, '#5ce0c8', '#5ce0c8', '\u25BC VERTEBRATES (' + vertCount + ')');
 
+    guide.appendChild(lineHalo);
     guide.appendChild(line);
-    guide.appendChild(lblTop);
-    guide.appendChild(lblBot);
+    guide.appendChild(topBadge);
+    guide.appendChild(botBadge);
   }
 
   var prevDrawSplit = draw;
@@ -3167,6 +3199,7 @@ hideCladeCollisions();
   };
   updateTreeSplit();
 })();
+
 (function(){
   var nodesG = document.getElementById('nodes');
   if (!nodesG) return;
