@@ -3319,6 +3319,66 @@ hideCladeCollisions();
     hideCladeCollisions();
   }
 })();
+(function(){
+  var nodesG = document.getElementById('nodes');
+  if (!nodesG) return;
+
+  function cleanLabelCollisions() {
+    var labels = Array.prototype.slice.call(nodesG.querySelectorAll('.cladeLabel'));
+    var tips = Array.prototype.slice.call(nodesG.querySelectorAll('.tipLabel'));
+    var circles = Array.prototype.slice.call(nodesG.querySelectorAll('.node circle'));
+
+    for (var a = 0; a < labels.length; a++) {
+      labels[a].classList.remove('suppressed');
+    }
+
+    var occupied = [];
+    for (var t = 0; t < tips.length; t++) {
+      var tr = tips[t].getBoundingClientRect();
+      if (tr.width > 0 && tr.height > 0) {
+        occupied.push({ l: tr.left - 4, r: tr.right + 4, t: tr.top - 3, b: tr.bottom + 3, owner: tips[t].parentNode });
+      }
+    }
+    for (var c = 0; c < circles.length; c++) {
+      var cr = circles[c].getBoundingClientRect();
+      if (cr.width > 0 && cr.height > 0) {
+        occupied.push({ l: cr.left - 3, r: cr.right + 3, t: cr.top - 3, b: cr.bottom + 3, owner: circles[c].parentNode });
+      }
+    }
+
+    for (var i = 0; i < labels.length; i++) {
+      var el = labels[i];
+      var r = el.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      var box = { l: r.left - 5, r: r.right + 5, t: r.top - 4, b: r.bottom + 4 };
+      var hit = false;
+      for (var j = 0; j < occupied.length; j++) {
+        var o = occupied[j];
+        if (o.owner === el.parentNode) continue;
+        if (box.l < o.r && box.r > o.l && box.t < o.b && box.b > o.t) {
+          hit = true;
+          break;
+        }
+      }
+      if (hit) {
+        el.classList.add('suppressed');
+      } else {
+        occupied.push({ l: box.l, r: box.r, t: box.t, b: box.b, owner: el.parentNode });
+      }
+    }
+  }
+
+  hideCladeCollisions = cleanLabelCollisions;
+  if (typeof draw === 'function') {
+    var prevDrawClean = draw;
+    draw = function() {
+      var res = prevDrawClean.apply(this, arguments);
+      cleanLabelCollisions();
+      return res;
+    };
+  }
+  cleanLabelCollisions();
+})();
 
 </script>
 </body>
