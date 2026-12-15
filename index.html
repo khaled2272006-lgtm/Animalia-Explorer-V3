@@ -2888,6 +2888,178 @@ hideCladeCollisions();
   draw();fit(false);welcome();
 })();
 
+(function(){
+  if (typeof showSpecies !== 'function' || typeof DATA === 'undefined') return;
+
+  var qCss = '#mcq-box{margin:10px 0 12px;padding:10px;border:1px solid #2b4355;border-radius:10px;background:#0c1925}'+
+    '#mcq-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px;color:#b4c5d3}'+
+    '#mcq-score{font-weight:700;color:#5ce0c8;background:#0f3a37;border:1px solid #2c6e67;padding:3px 9px;border-radius:999px}'+
+    '#mcq-reset{font-size:11px;padding:3px 8px;min-height:24px;border-radius:6px;background:transparent;color:#9db2c3}'+
+    '#mcq-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}'+
+    '@media(max-width:480px){#mcq-grid{grid-template-columns:1fr}}'+
+    '.mcq-opt{display:flex;align-items:flex-start;gap:8px;width:100%;text-align:left;padding:9px 10px;border-radius:8px;background:#132536;border:1px solid #2b4355;color:#edf4fa;line-height:1.3;transition:border-color .15s,background .15s}'+
+    '.mcq-opt:hover:not([disabled]){border-color:#5ce0c8;background:#172e42}'+
+    '.mcq-opt[disabled]{cursor:default;opacity:.92}'+
+    '.mcq-opt .let{flex:none;width:22px;height:22px;border-radius:6px;display:grid;place-items:center;font-size:11px;font-weight:800;background:#08121b;color:#9db2c3;border:1px solid #2b4355}'+
+    '.mcq-opt b{display:block;font-size:13px;font-weight:700}'+
+    '.mcq-opt i{display:block;font-size:11.5px;color:#9db2c3;margin-top:1px}'+
+    '.mcq-opt.is-right{background:#0f3a37!important;border-color:#5ce0c8!important;color:#d6fff7!important}'+
+    '.mcq-opt.is-right .let{background:#5ce0c8;color:#08121b;border-color:#5ce0c8}'+
+    '.mcq-opt.is-wrong{background:#3d171d!important;border-color:#ff858f!important;color:#ffd9dc!important}'+
+    '.mcq-opt.is-wrong .let{background:#ff858f;color:#08121b;border-color:#ff858f}'+
+    '#mcq-feedback{margin-top:9px;padding-top:8px;border-top:1px solid #1e3446;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}'+
+    '#mcq-msg{font-size:12.5px;font-weight:700}'+
+    '#mcq-next-inline{background:#204b48;border-color:#5ce0c8;color:#c3fff3;font-size:12px;font-weight:700;padding:6px 12px;min-height:32px}';
+  var qStyle = document.createElement('style');
+  qStyle.textContent = qCss;
+  document.head.append(qStyle);
+
+  var scoreRight = 0, scoreTotal = 0, lastId = null, cachedChoices = null, answered = false;
+
+  function shuffle(arr) {
+    var a = arr.slice();
+    for (var i = a.length - 1; i > 0; i--) {
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+
+  function getChoices(target) {
+    if (target.id === lastId && cachedChoices) return cachedChoices;
+    lastId = target.id;
+    answered = false;
+    var others = DATA.filter(function(item) { return item.id !== target.id; });
+    var sameClade = others.filter(function(item) {
+      return item.path[0] === target.path[0] || item.path[item.path.length - 1] === target.path[target.path.length - 1];
+    });
+    var ruleBreakers = others.filter(function(item) {
+      return item.clue && sameClade.indexOf(item) === -1;
+    });
+    var rest = others.filter(function(item) {
+      return sameClade.indexOf(item) === -1 && ruleBreakers.indexOf(item) === -1;
+    });
+    var pool = shuffle(sameClade).concat(shuffle(ruleBreakers), shuffle(rest));
+    cachedChoices = shuffle([target].concat(pool.slice(0, 3)));
+    return cachedChoices;
+  }
+
+  var quizToggle = document.getElementById('quiz');
+  if (quizToggle) {
+    quizToggle.addEventListener('click', function() {
+      scoreRight = 0; scoreTotal = 0; lastId = null; cachedChoices = null; answered = false;
+    });
+  }
+
+  var prevShow = showSpecies;
+  showSpecies = function(d) {
+    prevShow(d);
+    var revealBtn = info.querySelector('.reveal');
+    if (!revealBtn || !d) return;
+
+    var oldBox = document.getElementById('mcq-box');
+    if (oldBox) oldBox.remove();
+
+    var choices = getChoices(d);
+    var letters = ['A', 'B', 'C', 'D'];
+
+    var box = document.createElement('div');
+    box.id = 'mcq-box';
+
+    var head = document.createElement('div');
+    head.id = 'mcq-head';
+    var scoreBadge = document.createElement('span');
+    scoreBadge.id = 'mcq-score';
+    scoreBadge.textContent = 'Score: ' + scoreRight + ' / ' + scoreTotal;
+    var promptLbl = document.createElement('span');
+    promptLbl.textContent = 'Identify this species:';
+    var resetScoreBtn = document.createElement('button');
+    resetScoreBtn.id = 'mcq-reset';
+    resetScoreBtn.type = 'button';
+    resetScoreBtn.textContent = 'Reset score';
+    resetScoreBtn.addEventListener('click', function() {
+      scoreRight = 0; scoreTotal = 0;
+      scoreBadge.textContent = 'Score: 0 / 0';
+    });
+    head.append(promptLbl, scoreBadge, resetScoreBtn);
+    box.append(head);
+
+    var grid = document.createElement('div');
+    grid.id = 'mcq-grid';
+
+    var fb = document.createElement('div');
+    fb.id = 'mcq-feedback';
+    fb.hidden = true;
+    var msg = document.createElement('span');
+    msg.id = 'mcq-msg';
+    var nextInline = document.createElement('button');
+    nextInline.id = 'mcq-next-inline';
+    nextInline.type = 'button';
+    nextInline.textContent = 'Next challenge \u279C';
+    nextInline.addEventListener('click', function() {
+      var headerNext = document.getElementById('next');
+      if (headerNext) headerNext.click();
+    });
+    fb.append(msg, nextInline);
+
+    choices.forEach(function(opt, idx) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'mcq-opt';
+      btn.dataset.id = opt.id;
+
+      var badge = document.createElement('span');
+      badge.className = 'let';
+      badge.textContent = letters[idx];
+
+      var txtWrap = document.createElement('span');
+      var title = document.createElement('b');
+      title.textContent = opt.common;
+      var sci = document.createElement('i');
+      sci.textContent = opt.species;
+      txtWrap.append(title, sci);
+
+      btn.append(badge, txtWrap);
+      btn.addEventListener('click', function() {
+        if (answered) return;
+        answered = true;
+        scoreTotal += 1;
+        var isCorrect = opt.id === d.id;
+        if (isCorrect) scoreRight += 1;
+        scoreBadge.textContent = 'Score: ' + scoreRight + ' / ' + scoreTotal;
+
+        var allOpts = grid.querySelectorAll('.mcq-opt');
+        for (var k = 0; k < allOpts.length; k++) {
+          var b = allOpts[k];
+          b.disabled = true;
+          if (b.dataset.id === d.id) {
+            b.classList.add('is-right');
+            b.querySelector('.let').textContent = '\u2713';
+          } else if (b === btn && !isCorrect) {
+            b.classList.add('is-wrong');
+            b.querySelector('.let').textContent = '\u2717';
+          }
+        }
+
+        msg.style.color = isCorrect ? '#5ce0c8' : '#ff858f';
+        msg.textContent = isCorrect ? '\u2713 Correct! (' + d.common + ')' : '\u2717 Answer: ' + d.common;
+        fb.hidden = false;
+        revealBtn.textContent = 'Open Full Taxonomic Profile \u279C';
+      });
+      grid.append(btn);
+    });
+
+    box.append(grid, fb);
+    revealBtn.textContent = 'Skip & Reveal Answer';
+
+    var photoEl = info.querySelector('.photo-gallery, .photo');
+    if (photoEl && photoEl.parentNode === info) {
+      photoEl.after(box);
+    } else {
+      revealBtn.before(box);
+    }
+  };
+})();
 
 </script>
 </body>
