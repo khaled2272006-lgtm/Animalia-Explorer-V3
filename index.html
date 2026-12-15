@@ -3096,30 +3096,32 @@ hideCladeCollisions();
     guide = document.createElementNS(svgNS, 'g');
     guide.setAttribute('id', 'tree-split-guide');
     guide.setAttribute('pointer-events', 'none');
-    nodesG.parentNode.appendChild(guide);
+  }
+  if (nodesG.parentNode.firstChild !== guide) {
+    nodesG.parentNode.insertBefore(guide, nodesG.parentNode.firstChild);
   }
 
-  function makeBadge(cx, yBox, w, h, borderCol, textCol, label) {
+  function makeSideBadge(xLeft, yBox, w, h, borderCol, textCol, label) {
     var g = document.createElementNS(svgNS, 'g');
     var rect = document.createElementNS(svgNS, 'rect');
-    rect.setAttribute('x', cx - w / 2);
+    rect.setAttribute('x', xLeft);
     rect.setAttribute('y', yBox);
     rect.setAttribute('width', w);
     rect.setAttribute('height', h);
-    rect.setAttribute('rx', '9');
+    rect.setAttribute('rx', '7');
     rect.setAttribute('fill', '#08121b');
-    rect.setAttribute('fill-opacity', '0.96');
+    rect.setAttribute('fill-opacity', '0.92');
     rect.setAttribute('stroke', borderCol);
-    rect.setAttribute('stroke-width', '2.5');
+    rect.setAttribute('stroke-width', '2');
 
     var txt = document.createElementNS(svgNS, 'text');
-    txt.setAttribute('x', cx);
+    txt.setAttribute('x', xLeft + 12);
     txt.setAttribute('y', yBox + h * 0.68);
-    txt.setAttribute('text-anchor', 'middle');
+    txt.setAttribute('text-anchor', 'start');
     txt.setAttribute('fill', textCol);
-    txt.setAttribute('font-size', '20');
+    txt.setAttribute('font-size', '15');
     txt.setAttribute('font-weight', '800');
-    txt.setAttribute('letter-spacing', '0.06em');
+    txt.setAttribute('letter-spacing', '0.05em');
     txt.textContent = label;
 
     g.appendChild(rect);
@@ -3128,10 +3130,10 @@ hideCladeCollisions();
   }
 
   function updateTreeSplit() {
-    bar.hidden = false;
     var isRadial = (typeof S !== 'undefined' && S.layout === 'radial');
-    if (invTitle) invTitle.textContent = isRadial ? '\u25C0 INVERTEBRATES' : '\u25B2 TOP \u00B7 INVERTEBRATES';
-    if (vertTitle) vertTitle.textContent = isRadial ? 'VERTEBRATES \u25B6' : '\u25BC BOTTOM \u00B7 VERTEBRATES';
+    bar.hidden = !isRadial;
+    if (invTitle) invTitle.textContent = '\u25C0 INVERTEBRATES';
+    if (vertTitle) vertTitle.textContent = 'VERTEBRATES \u25B6';
 
     guide.innerHTML = '';
     if (isRadial || typeof visible === 'undefined' || typeof activeChildren !== 'function' || typeof descendants !== 'function') return;
@@ -3157,35 +3159,25 @@ hideCladeCollisions();
     }
 
     var yMid = (topTip.y + botTip.y) / 2;
-    var xStart = minX - 30;
-    var xEnd = maxX + 210;
-    var xCenter = (xStart + xEnd) / 2;
-
-    var lineHalo = document.createElementNS(svgNS, 'line');
-    lineHalo.setAttribute('x1', xStart);
-    lineHalo.setAttribute('y1', yMid);
-    lineHalo.setAttribute('x2', xEnd);
-    lineHalo.setAttribute('y2', yMid);
-    lineHalo.setAttribute('stroke', '#08121b');
-    lineHalo.setAttribute('stroke-width', '7');
+    var xStart = minX - 20;
+    var xEnd = maxX + 195;
 
     var line = document.createElementNS(svgNS, 'line');
     line.setAttribute('x1', xStart);
     line.setAttribute('y1', yMid);
     line.setAttribute('x2', xEnd);
     line.setAttribute('y2', yMid);
-    line.setAttribute('stroke', '#8cb3d1');
-    line.setAttribute('stroke-width', '3');
-    line.setAttribute('stroke-dasharray', '12,8');
+    line.setAttribute('stroke', '#4d6f8a');
+    line.setAttribute('stroke-width', '2');
+    line.setAttribute('stroke-dasharray', '10,7');
 
     var total = (typeof DATA !== 'undefined') ? DATA.length : 54;
     var vertCount = (typeof DATA !== 'undefined') ? DATA.filter(isVert).length : 25;
     var invCount = total - vertCount;
 
-    var topBadge = makeBadge(xCenter, yMid - 44, 330, 36, '#f4cc78', '#f4cc78', '\u25B2 INVERTEBRATES (' + invCount + ')');
-    var botBadge = makeBadge(xCenter, yMid + 8, 300, 36, '#5ce0c8', '#5ce0c8', '\u25BC VERTEBRATES (' + vertCount + ')');
+    var topBadge = makeSideBadge(xEnd + 8, yMid - 34, 245, 28, '#f4cc78', '#f4cc78', '\u25B2 INVERTEBRATES (' + invCount + ')');
+    var botBadge = makeSideBadge(xEnd + 8, yMid + 6, 225, 28, '#5ce0c8', '#5ce0c8', '\u25BC VERTEBRATES (' + vertCount + ')');
 
-    guide.appendChild(lineHalo);
     guide.appendChild(line);
     guide.appendChild(topBadge);
     guide.appendChild(botBadge);
