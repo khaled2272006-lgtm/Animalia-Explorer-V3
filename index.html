@@ -111,7 +111,7 @@ body{-webkit-text-size-adjust:100%}
 </head>
 <body>
 <header>
-<div class="top"><div class="brand"><div class="logo" aria-hidden="true">✳</div><div><div class="eyebrow">BIO212 · EVOLUTION LAB / V2</div><h1>Animalia Rule-Breakers</h1><div class="sub">Explore inherited traits, exceptions and evolutionary mechanisms.</div></div></div><div class="topbuttons"><button id="layout" aria-pressed="false">Layout: Radial</button><button id="taxonomy" aria-pressed="false">Taxonomy: Modern</button><button id="quiz" role="switch" aria-checked="false">Quiz: Off</button><button id="expand">Expand all</button><button id="next" hidden>Next challenge</button></div></div>
+<div class="top"><div class="brand"><div class="logo" aria-hidden="true">✳</div><div><div class="eyebrow">BIO212 · EVOLUTION LAB / V3</div><h1>Animalia Rule-Breakers</h1><div class="sub">Explore inherited traits, exceptions and evolutionary mechanisms.</div></div></div><div class="topbuttons"><button id="layout" aria-pressed="false">Layout: Radial</button><button id="taxonomy" aria-pressed="false">Taxonomy: Modern</button><button id="quiz" role="switch" aria-checked="false">Quiz: Off</button><button id="expand">Expand all</button><button id="next" hidden>Next challenge</button></div></div>
 <div class="searchline"><label class="sr-only" for="search">Find an organism or clade</label><input id="search" type="search" placeholder="Search common name, species or clade…" autocomplete="off" aria-controls="suggestions"><span id="searchstatus" aria-live="polite"></span><div id="suggestions" hidden></div></div>
 <div class="modebar" id="modebar" aria-label="Learning modes"><button data-mode="explore" aria-pressed="true">Explore</button><button data-mode="lecture" aria-pressed="false">Lecture</button><button data-mode="compare" aria-pressed="false">Compare</button><button data-mode="evidence" aria-pressed="false">Evidence</button><button data-mode="mechanism" aria-pressed="false">Mechanisms</button><button data-mode="photos" aria-pressed="false">Photo Atlas</button><button id="present" aria-pressed="false">Present ⛶</button></div><div id="filters" class="pills" aria-label="Exception categories"></div><div class="secondarybar" id="secondarybar" hidden><label id="secondarylabel" for="secondaryfilter"></label><select id="secondaryfilter"></select><span id="secondarysummary" aria-live="polite"></span><button id="clearfilters">Clear filters</button></div>
 </header>
@@ -2689,6 +2689,123 @@ hideCladeCollisions=function(){
   }
 };
 hideCladeCollisions();
+(function(){
+  document.querySelectorAll('.hud div').forEach(function(e){if(e.textContent.indexOf('\u25C0')===0)e.remove()});
+  var isVert=function(d){return d.path.includes('Vertebrata')};
+  var nVert=DATA.filter(isVert).length,nInv=DATA.length-nVert;
+  var rad=function(x){return x*Math.PI/180};
+
+  var css='#lobebar{position:absolute;left:8px;right:8px;top:8px;z-index:3;display:flex;justify-content:space-between;gap:8px;pointer-events:none}'+
+    '#lobebar .lobe{padding:6px 12px;border-radius:10px;background:#08121bf2;border:1px solid var(--c);line-height:1.25}'+
+    '#lobebar b{display:block;font-size:14px;letter-spacing:.07em;color:var(--c)}'+
+    '#lobebar span{font-size:11.5px;color:#b4c5d3}'+
+    '#lobebar .inv{--c:#f4cc78}'+
+    '#lobebar .vert{--c:#5ce0c8;text-align:right}'+
+    '.canvas .hud{top:62px}'+
+    '#info div.breadcrumb{display:none}'+
+    '.rankcard{margin:10px 0 12px;border:1px solid #2b4355;border-radius:10px;overflow:hidden;background:#0c1925}'+
+    '.rankcard .band{padding:8px 12px;font-weight:800;font-size:14px;letter-spacing:.08em}'+
+    '.rankcard .band small{margin-left:8px;font-size:12.5px;font-weight:500;letter-spacing:0}'+
+    '.rankcard.inv .band{background:#3a3217;color:#f4cc78}'+
+    '.rankcard.vert .band{background:#0f3a37;color:#5ce0c8}'+
+    '.rankcard .row{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-top:1px solid #1e3446;font-size:14px}'+
+    '.rankcard .row span{color:#b4c5d3}'+
+    '.rankcard .row b{font-weight:600;text-align:right}'+
+    '.howto{margin:10px 0;padding:10px 12px;border:1px solid #2b4355;border-radius:10px;background:#0c1925}'+
+    '.howto div{font-weight:800;font-size:14px;letter-spacing:.06em}'+
+    '.howto .l{color:#f4cc78}'+
+    '.howto .r{margin-top:10px;color:#5ce0c8}'+
+    '.howto small{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:#b4c5d3}'+
+    '@media(max-width:380px){#lobebar .lobe{padding:5px 8px}#lobebar b{font-size:12px}#lobebar span{font-size:10.5px}.canvas .hud{top:52px}.howto small{font-size:12.5px}}';
+  var st=document.createElement('style');st.textContent=css;document.head.append(st);
+
+  var circleLayout=layoutTree;
+  layoutTree=function(){
+    var res=circleLayout();
+    if(S.layout!=='radial')return res;
+    var tips=visible.filter(function(n){return !activeChildren(n).length});
+    var flags=tips.map(function(n){var ds=descendants(n);return ds.filter(isVert).length*2>ds.length});
+    var split=flags.indexOf(true);
+    if(split<1||flags.slice(split).includes(false))return res;
+    var m=tips.length-split;
+    var ang=tips.map(function(_,i){return i<split?rad(115+(split>1?i/(split-1):.5)*130):rad(298+(m>1?(i-split)/(m-1):.5)*124)});
+    for(var idx=0;idx<visible.length;idx++){
+      var n=visible[idx];
+      n.angle=n===root?(ang[0]+ang[ang.length-1])/2:(ang[n.first]+ang[n.last])/2;
+      n.x=n.r*Math.cos(n.angle);n.y=n.r*Math.sin(n.angle);
+    }
+    return res;
+  };
+
+  var bar=document.createElement('div');
+  bar.id='lobebar';
+  var lobe=function(cls,title,sub){var e=html('div',undefined,'lobe '+cls);e.append(html('b',title),html('span',sub));return e};
+  bar.append(lobe('inv','\u25C0 INVERTEBRATES',nInv+' species \u00B7 no backbone'),lobe('vert','VERTEBRATES \u25B6',nVert+' species \u00B7 backbone'));
+  document.querySelector('.canvas').append(bar);
+  var plainDraw=draw;
+  draw=function(){var b=plainDraw.apply(this,arguments);bar.hidden=S.layout!=='radial';return b};
+
+  var rankClass=function(d){
+    var p=d.path;
+    if(p[0]==='Arthropoda')return p[2];
+    if(p[0]==='Chordata'){
+      if(p.includes('Cephalochordata'))return 'Leptocardii';
+      if(p.includes('Tunicata'))return 'Ascidiacea';
+      if(p.includes('Cyclostomata'))return 'Cyclostomata';
+      if(p.includes('Chondrichthyes'))return 'Chondrichthyes';
+      if(p.includes('Actinopterygii'))return 'Osteichthyes';
+      if(p.includes('Lepidosauria')||p.includes('Testudines'))return 'Reptilia';
+      var cl=['Amphibia','Aves','Mammalia'];
+      for(var c=0;c<cl.length;c++)if(p.includes(cl[c]))return cl[c];
+      return p[p.length-1];
+    }
+    return p[1];
+  };
+  var rankSub=function(d){
+    var p=d.path;
+    if(p[0]==='Arthropoda')return p[1];
+    if(p[0]!=='Chordata')return null;
+    if(p.includes('Vertebrata'))return 'Vertebrata';
+    if(p.includes('Tunicata'))return 'Urochordata (Tunicata)';
+    if(p.includes('Cephalochordata'))return 'Cephalochordata';
+    return null;
+  };
+  var plainShow=showSpecies;
+  showSpecies=function(d){
+    plainShow(d);
+    info.querySelectorAll('.rankstrip,.rankcard').forEach(function(e){e.remove()});
+    var anchor=info.querySelector('.sci');
+    if(!anchor)return;
+    var vert=isVert(d);
+    var card=html('div',undefined,'rankcard '+(vert?'vert':'inv'));
+    var band=html('div',vert?'VERTEBRATE':'INVERTEBRATE','band');
+    band.append(html('small',vert?'has a backbone':'no backbone'));
+    card.append(band);
+    var rows=[['Domain','Eukarya'],['Kingdom','Animalia'],['Phylum',d.path[0]]];
+    var sub=rankSub(d);if(sub)rows.push(['Subphylum',sub]);
+    rows.push(['Class',rankClass(d)]);
+    for(var rIdx=0;rIdx<rows.length;rIdx++){var r=html('div',undefined,'row');r.append(html('span',rows[rIdx][0]),html('b',rows[rIdx][1]));card.append(r)}
+    anchor.after(card);
+  };
+
+  var plainWelcome=welcome;
+  welcome=function(){
+    plainWelcome();
+    var h=info.querySelector('h2');
+    if(!h||info.querySelector('.howto'))return;
+    var box=html('div',undefined,'howto');
+    box.append(
+      html('div','\u25C0 LEFT \u00B7 INVERTEBRATES ('+nInv+')','l'),
+      html('small','Animals without a backbone: sponges, jellyfish, worms, mollusks, arthropods and more.'),
+      html('div','RIGHT \u25B6 \u00B7 VERTEBRATES ('+nVert+')','r'),
+      html('small','Animals with a backbone: fishes, amphibians, reptiles, birds and mammals.'));
+    h.after(box);
+  };
+
+  bar.hidden=S.layout!=='radial';
+  draw();fit(false);welcome();
+})();
+
 </script>
 </body>
 </html>
