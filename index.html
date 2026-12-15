@@ -107,6 +107,27 @@ body{-webkit-text-size-adjust:100%}
   .legend.open{max-width:calc(100% - 64px);max-height:220px}
   .legend.open::before{content:"Color Key ▴";margin-bottom:2px}
 }
+@media (max-width: 760px) {
+  body.quiz-hidden main {
+    grid-template-rows: 64px minmax(0, 1fr) !important;
+  }
+  body.quiz-hidden #quizshield {
+    padding: 8px 14px !important;
+  }
+  body.quiz-hidden #quizshield h2 {
+    font-size: 15px !important;
+    margin: 2px 0 0 !important;
+  }
+  body.quiz-hidden #quizshield p {
+    display: none !important;
+  }
+  body.quiz-hidden #next {
+    min-height: 30px !important;
+    padding: 4px 12px !important;
+    font-size: 12px !important;
+  }
+}
+
 </style>
 </head>
 <body>
