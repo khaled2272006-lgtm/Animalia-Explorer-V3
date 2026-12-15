@@ -2708,7 +2708,8 @@ hideCladeCollisions();
     '.rankcard .band small{margin-left:8px;font-size:12.5px;font-weight:500;letter-spacing:0}'+
     '.rankcard.inv .band{background:#3a3217;color:#f4cc78}'+
     '.rankcard.vert .band{background:#0f3a37;color:#5ce0c8}'+
-    '.rankcard .row{display:flex;justify-content:space-between;gap:12px;padding:7px 12px;border-top:1px solid #1e3446;font-size:14px}'+
+    '.rankcard .row{display:flex;justify-content:space-between;gap:12px;padding:6px 12px;border-top:1px solid #1e3446;font-size:13.5px}'+
+    '.rankcard .row.subrank{background:#09141e;padding-left:22px;font-size:12.5px}'+
     '.rankcard .row span{color:#b4c5d3}'+
     '.rankcard .row b{font-weight:600;text-align:right}'+
     '.howto{margin:10px 0;padding:10px 12px;border:1px solid #2b4355;border-radius:10px;background:#0c1925}'+
@@ -2718,6 +2719,66 @@ hideCladeCollisions();
     '.howto small{display:block;margin-top:3px;font-size:13.5px;line-height:1.5;color:#b4c5d3}'+
     '@media(max-width:380px){#lobebar .lobe{padding:5px 8px}#lobebar b{font-size:12px}#lobebar span{font-size:10.5px}.canvas .hud{top:52px}.howto small{font-size:12.5px}}';
   var st=document.createElement('style');st.textContent=css;document.head.append(st);
+
+  var TAXON_EXTRA={
+    Spongia:['Dictyoceratida','Spongiidae'],
+    Chondrocladia:['Poecilosclerida','Cladorhizidae'],
+    Mnemiopsis:['Lobata','Bolinopsidae'],
+    Actinia:['Actiniaria','Actiniidae'],
+    Aurelia:['Semaeostomeae','Ulmaridae'],
+    Hydra:['Anthoathecata','Hydridae'],
+    Turritopsis:['Anthoathecata','Oceaniidae'],
+    Henneguya:['Bivalvulida','Myxobolidae'],
+    Schmidtea:['Tricladida','Dugesiidae'],
+    Taenia:['Cyclophyllidea','Taeniidae'],
+    Cornu:['Stylommatophora','Helicidae'],
+    Elysia:['Sacoglossa','Plakobranchidae'],
+    Mytilus:['Mytilida','Mytilidae'],
+    Octopus:['Octopoda','Octopodidae'],
+    Lumbricus:['Crassiclitellata','Lumbricidae'],
+    Riftia:['Sabellida','Siboglinidae'],
+    Bonellia:['Echiuroidea','Bonelliidae'],
+    Adineta:['Adinetida','Adinetidae'],
+    Caenorhabditis:['Rhabditida','Rhabditidae'],
+    Ascaris:['Rhabditida','Ascarididae'],
+    Hypsibius:['Parachela','Hypsibiidae'],
+    Spinoloricus:['Nanaloricida','Nanaloricidae'],
+    Carcinus:['Decapoda','Portunidae'],
+    Locusta:['Orthoptera','Acrididae'],
+    Cryptocercus:['Blattodea','Cryptocercidae'],
+    Blattella:['Blattodea','Ectobiidae'],
+    Periplaneta:['Blattodea','Blattidae'],
+    Acyrthosiphon:['Hemiptera','Aphididae'],
+    Limulus:['Xiphosura','Limulidae'],
+    Saccoglossus:['Unassigned (incertae sedis)','Harrimaniidae'],
+    Asterias:['Forcipulatida','Asteriidae'],
+    Branchiostoma:['Amphioxiformes','Branchiostomatidae'],
+    Ciona:['Phlebobranchia','Cionidae'],
+    Lampetra:['Petromyzontiformes','Petromyzontidae'],
+    Myxine:['Myxiniformes','Myxinidae'],
+    Scyliorhinus:['Carcharhiniformes','Scyliorhinidae'],
+    Acipenser:['Acipenseriformes','Acipenseridae'],
+    Perca:['Perciformes','Percidae'],
+    Kryptolebias:['Cyprinodontiformes','Rivulidae'],
+    Chaenocephalus:['Perciformes','Channichthyidae'],
+    Lampris:['Lampriformes','Lampridae'],
+    Rana:['Anura','Ranidae'],
+    Plethodon:['Urodela','Plethodontidae'],
+    Atretochoana:['Gymnophiona','Typhlonectidae'],
+    Ambystoma:['Urodela','Ambystomatidae'],
+    Podarcis:['Squamata','Lacertidae'],
+    Rheodytes:['Testudines','Chelidae'],
+    Columba:['Columbiformes','Columbidae'],
+    Phalaenoptilus:['Caprimulgiformes','Caprimulgidae'],
+    Opisthocomus:['Opisthocomiformes','Opisthocomidae'],
+    Ornithorhynchus:['Monotremata','Ornithorhynchidae'],
+    Homo:['Primates','Hominidae'],
+    Puma:['Carnivora','Felidae'],
+    Heterocephalus:['Rodentia','Bathyergidae'],
+    Smutsia:['Pholidota','Manidae'],
+    Trichechus:['Sirenia','Trichechidae'],
+    Bradypus:['Pilosa','Bradypodidae']
+  };
 
   var circleLayout=layoutTree;
   layoutTree=function(){
@@ -2747,7 +2808,8 @@ hideCladeCollisions();
 
   var rankClass=function(d){
     var p=d.path;
-    if(p[0]==='Arthropoda')return p[2];
+    if(p[0]==='Loricifera')return 'Unassigned (no formal class)';
+    if(p[0]==='Arthropoda')return p[2]||p[1];
     if(p[0]==='Chordata'){
       if(p.includes('Cephalochordata'))return 'Leptocardii';
       if(p.includes('Tunicata'))return 'Ascidiacea';
@@ -2763,7 +2825,7 @@ hideCladeCollisions();
   };
   var rankSub=function(d){
     var p=d.path;
-    if(p[0]==='Arthropoda')return p[1];
+    if(p[0]==='Arthropoda')return p.length>2?p[1]:null;
     if(p[0]!=='Chordata')return null;
     if(p.includes('Vertebrata'))return 'Vertebrata';
     if(p.includes('Tunicata'))return 'Urochordata (Tunicata)';
@@ -2777,14 +2839,34 @@ hideCladeCollisions();
     var anchor=info.querySelector('.sci');
     if(!anchor)return;
     var vert=isVert(d);
+    var genus=(d.species||'').split(' ')[0];
+    var extra=TAXON_EXTRA[genus]||[d.path[d.path.length-1],'—'];
     var card=html('div',undefined,'rankcard '+(vert?'vert':'inv'));
     var band=html('div',vert?'VERTEBRATE':'INVERTEBRATE','band');
     band.append(html('small',vert?'has a backbone':'no backbone'));
     card.append(band);
-    var rows=[['Domain','Eukarya'],['Kingdom','Animalia'],['Phylum',d.path[0]]];
-    var sub=rankSub(d);if(sub)rows.push(['Subphylum',sub]);
-    rows.push(['Class',rankClass(d)]);
-    for(var rIdx=0;rIdx<rows.length;rIdx++){var r=html('div',undefined,'row');r.append(html('span',rows[rIdx][0]),html('b',rows[rIdx][1]));card.append(r)}
+    var rows=[
+      ['1. Domain','Eukarya',false,false],
+      ['2. Kingdom','Animalia',false,false],
+      ['3. Phylum',d.path[0],false,false]
+    ];
+    var sub=rankSub(d);
+    if(sub)rows.push(['\u21B3 Subphylum',sub,true,false]);
+    rows.push(
+      ['4. Class',rankClass(d),false,false],
+      ['5. Order',extra[0],false,false],
+      ['6. Family',extra[1],false,false],
+      ['7. Genus',genus,false,true],
+      ['8. Species',d.species,false,true]
+    );
+    for(var rIdx=0;rIdx<rows.length;rIdx++){
+      var r=html('div',undefined,'row'+(rows[rIdx][2]?' subrank':''));
+      var valEl=document.createElement('b');
+      if(rows[rIdx][3]){var em=document.createElement('i');em.textContent=rows[rIdx][1];valEl.append(em);}
+      else{valEl.textContent=rows[rIdx][1];}
+      r.append(html('span',rows[rIdx][0]),valEl);
+      card.append(r);
+    }
     anchor.after(card);
   };
 
@@ -2805,6 +2887,7 @@ hideCladeCollisions();
   bar.hidden=S.layout!=='radial';
   draw();fit(false);welcome();
 })();
+
 
 </script>
 </body>
