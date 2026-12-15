@@ -3082,6 +3082,51 @@ hideCladeCollisions();
   };
 })();
 
+   (function(){
+  var nodesG = document.getElementById('nodes');
+  if (!nodesG) return;
+
+  var tipStyle = document.createElement('style');
+  tipStyle.textContent = '#clade-tip{position:fixed;z-index:25;pointer-events:none;padding:5px 10px;border-radius:8px;background:#08121bf5;border:1px solid #5ce0c8;color:#edf4fa;font-size:12px;font-weight:700;box-shadow:0 6px 18px #000a;white-space:nowrap;transform:translate(-50%,-135%)}#clade-tip small{display:block;font-size:10.5px;font-weight:500;color:#9db2c3}';
+  document.head.append(tipStyle);
+
+  var tip = document.createElement('div');
+  tip.id = 'clade-tip';
+  tip.hidden = true;
+  document.body.append(tip);
+
+  function showCladeTip(nodeEl, x, y) {
+    var lbl = nodeEl.querySelector('.cladeLabel');
+    if (!lbl || !lbl.textContent.trim()) { tip.hidden = true; return; }
+    var mark = nodeEl.querySelector('.toggleMark');
+    var folded = mark && mark.textContent.trim() === '+';
+    tip.innerHTML = '';
+    var t = document.createElement('span');
+    t.textContent = lbl.textContent.trim();
+    var s = document.createElement('small');
+    s.textContent = folded ? 'Folded clade · click to expand' : 'Taxon node · click to fold';
+    tip.append(t, s);
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+    tip.hidden = false;
+  }
+
+  nodesG.addEventListener('pointermove', function(e) {
+    var n = e.target.closest('.node');
+    if (n && n.querySelector('.cladeLabel')) showCladeTip(n, e.clientX, e.clientY);
+    else tip.hidden = true;
+  });
+  nodesG.addEventListener('pointerleave', function() { tip.hidden = true; });
+  nodesG.addEventListener('click', function(e) {
+    var n = e.target.closest('.node');
+    if (n && n.querySelector('.cladeLabel')) {
+      showCladeTip(n, e.clientX, e.clientY);
+      clearTimeout(tip._t);
+      tip._t = setTimeout(function() { tip.hidden = true; }, 2200);
+    }
+  });
+})();
+
 </script>
 </body>
 </html>
