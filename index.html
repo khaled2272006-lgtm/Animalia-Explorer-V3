@@ -3086,6 +3086,52 @@ hideCladeCollisions();
   var nodesG = document.getElementById('nodes');
   if (!bar || !nodesG || typeof draw !== 'function') return;
 
+  var oldTip = document.getElementById('clade-tip');
+  if (oldTip) oldTip.remove();
+
+  var tipStyle = document.createElement('style');
+  tipStyle.textContent = '#clade-tip{position:fixed;z-index:25;pointer-events:none;padding:5px 10px;border-radius:8px;background:#08121bf5;border:1px solid #5ce0c8;color:#edf4fa;font-size:12px;font-weight:700;box-shadow:0 6px 18px #000a;white-space:nowrap;transform:translate(-50%,-135%)}#clade-tip small{display:block;font-size:10.5px;font-weight:500;color:#9db2c3}';
+  document.head.append(tipStyle);
+
+  var tip = document.createElement('div');
+  tip.id = 'clade-tip';
+  tip.hidden = true;
+  document.body.append(tip);
+
+  function showCladeTip(nodeEl, clientX, clientY) {
+    var lbl = nodeEl.querySelector('.cladeLabel');
+    if (!lbl || !lbl.textContent.trim()) { tip.hidden = true; return; }
+    var mark = nodeEl.querySelector('.toggleMark');
+    var folded = mark && mark.textContent.trim() === '+';
+    tip.innerHTML = '';
+    var title = document.createElement('span');
+    title.textContent = lbl.textContent.trim();
+    var sub = document.createElement('small');
+    sub.textContent = folded ? 'Folded clade · click to expand' : 'Taxon node · click to fold';
+    tip.append(title, sub);
+    tip.style.left = clientX + 'px';
+    tip.style.top = clientY + 'px';
+    tip.hidden = false;
+  }
+
+  nodesG.addEventListener('pointermove', function(e) {
+    var n = e.target.closest('.node');
+    if (n && n.querySelector('.cladeLabel')) {
+      showCladeTip(n, e.clientX, e.clientY);
+    } else {
+      tip.hidden = true;
+    }
+  });
+  nodesG.addEventListener('pointerleave', function() { tip.hidden = true; });
+  nodesG.addEventListener('click', function(e) {
+    var n = e.target.closest('.node');
+    if (n && n.querySelector('.cladeLabel')) {
+      showCladeTip(n, e.clientX, e.clientY);
+      clearTimeout(tip._t);
+      tip._t = setTimeout(function() { tip.hidden = true; }, 2200);
+    }
+  });
+
   var invTitle = bar.querySelector('.inv b');
   var vertTitle = bar.querySelector('.vert b');
   var isVert = function(d){ return d.path && d.path.indexOf('Vertebrata') !== -1; };
@@ -3101,34 +3147,6 @@ hideCladeCollisions();
     nodesG.parentNode.insertBefore(guide, nodesG.parentNode.firstChild);
   }
 
-  function makeSideBadge(xLeft, yBox, w, h, borderCol, textCol, label) {
-    var g = document.createElementNS(svgNS, 'g');
-    var rect = document.createElementNS(svgNS, 'rect');
-    rect.setAttribute('x', xLeft);
-    rect.setAttribute('y', yBox);
-    rect.setAttribute('width', w);
-    rect.setAttribute('height', h);
-    rect.setAttribute('rx', '7');
-    rect.setAttribute('fill', '#08121b');
-    rect.setAttribute('fill-opacity', '0.92');
-    rect.setAttribute('stroke', borderCol);
-    rect.setAttribute('stroke-width', '2');
-
-    var txt = document.createElementNS(svgNS, 'text');
-    txt.setAttribute('x', xLeft + 12);
-    txt.setAttribute('y', yBox + h * 0.68);
-    txt.setAttribute('text-anchor', 'start');
-    txt.setAttribute('fill', textCol);
-    txt.setAttribute('font-size', '15');
-    txt.setAttribute('font-weight', '800');
-    txt.setAttribute('letter-spacing', '0.05em');
-    txt.textContent = label;
-
-    g.appendChild(rect);
-    g.appendChild(txt);
-    return g;
-  }
-
   function updateTreeSplit() {
     var isRadial = (typeof S !== 'undefined' && S.layout === 'radial');
     bar.hidden = !isRadial;
@@ -3139,6 +3157,8 @@ hideCladeCollisions();
     if (isRadial || typeof visible === 'undefined' || typeof activeChildren !== 'function' || typeof descendants !== 'function') return;
 
     var tips = visible.filter(function(n){ return !activeChildren(n).length; });
+    if (!tips.length) return;
+
     var flags = tips.map(function(n){
       var ds = descendants(n);
       return ds.filter(isVert).length * 2 > ds.length;
@@ -3146,9 +3166,11 @@ hideCladeCollisions();
     var split = flags.indexOf(true);
     if (split < 1 || flags.slice(split).indexOf(false) !== -1) return;
 
-    var topTip = tips[split - 1];
-    var botTip = tips[split];
-    if (typeof topTip.y !== 'number' || typeof botTip.y !== 'number') return;
+    var topBoundary = tips[split - 1];
+    var botBoundary = tips[split];
+    var firstTip = tips[0];
+    var lastTip = tips[tips.length - 1];
+    if (typeof topBoundary.y !== 'number' || typeof botBoundary.y !== 'number') return;
 
     var minX = 0, maxX = 500;
     for (var i = 0; i < visible.length; i++) {
@@ -3158,7 +3180,7 @@ hideCladeCollisions();
       }
     }
 
-    var yMid = (topTip.y + botTip.y) / 2;
+    var yMid = (topBoundary.y + botBoundary.y) / 2;
     var xStart = minX - 20;
     var xEnd = maxX + 195;
 
@@ -3167,20 +3189,40 @@ hideCladeCollisions();
     line.setAttribute('y1', yMid);
     line.setAttribute('x2', xEnd);
     line.setAttribute('y2', yMid);
-    line.setAttribute('stroke', '#4d6f8a');
-    line.setAttribute('stroke-width', '2');
-    line.setAttribute('stroke-dasharray', '10,7');
+    line.setAttribute('stroke', '#6c96b8');
+    line.setAttribute('stroke-width', '2.5');
+    line.setAttribute('stroke-dasharray', '10,6');
+    guide.appendChild(line);
 
     var total = (typeof DATA !== 'undefined') ? DATA.length : 54;
     var vertCount = (typeof DATA !== 'undefined') ? DATA.filter(isVert).length : 25;
     var invCount = total - vertCount;
 
-    var topBadge = makeSideBadge(xEnd + 8, yMid - 34, 245, 28, '#f4cc78', '#f4cc78', '\u25B2 INVERTEBRATES (' + invCount + ')');
-    var botBadge = makeSideBadge(xEnd + 8, yMid + 6, 225, 28, '#5ce0c8', '#5ce0c8', '\u25BC VERTEBRATES (' + vertCount + ')');
+    if (typeof firstTip.x === 'number' && typeof firstTip.y === 'number') {
+      var topLbl = document.createElementNS(svgNS, 'text');
+      topLbl.setAttribute('x', firstTip.x + 12);
+      topLbl.setAttribute('y', firstTip.y - 20);
+      topLbl.setAttribute('text-anchor', 'start');
+      topLbl.setAttribute('fill', '#f4cc78');
+      topLbl.setAttribute('font-size', '14');
+      topLbl.setAttribute('font-weight', '800');
+      topLbl.setAttribute('letter-spacing', '0.06em');
+      topLbl.textContent = '\u25B2 INVERTEBRATES (' + invCount + ')';
+      guide.appendChild(topLbl);
+    }
 
-    guide.appendChild(line);
-    guide.appendChild(topBadge);
-    guide.appendChild(botBadge);
+    if (typeof lastTip.x === 'number' && typeof lastTip.y === 'number') {
+      var botLbl = document.createElementNS(svgNS, 'text');
+      botLbl.setAttribute('x', lastTip.x + 12);
+      botLbl.setAttribute('y', lastTip.y + 26);
+      botLbl.setAttribute('text-anchor', 'start');
+      botLbl.setAttribute('fill', '#5ce0c8');
+      botLbl.setAttribute('font-size', '14');
+      botLbl.setAttribute('font-weight', '800');
+      botLbl.setAttribute('letter-spacing', '0.06em');
+      botLbl.textContent = '\u25BC VERTEBRATES (' + vertCount + ')';
+      guide.appendChild(botLbl);
+    }
   }
 
   var prevDrawSplit = draw;
