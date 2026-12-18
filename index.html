@@ -3127,6 +3127,62 @@ hideCladeCollisions();
   });
 })();
 
+// === HORIZONTAL LAYOUT DIVIDER + SIMPLER COUNTER ===
+// Paste at the very end of the script, below the earlier patches.
+(function(){
+  const isVert=d=>d.path.includes('Vertebrata');
+  const nVert=DATA.filter(isVert).length,nInv=DATA.length-nVert;
+  const canvas=document.querySelector('.canvas');
+
+  const st=document.createElement('style');
+  st.textContent=
+    '.canvas.horiz .hud{top:8px}'+
+    '.hband{font-size:calc(var(--leaf-size,14px)*1.15);font-weight:800;letter-spacing:.09em;text-anchor:middle;paint-order:stroke;stroke:#08121b;stroke-width:var(--text-outline,3px);stroke-linejoin:round;pointer-events:none}'+
+    '.hband.inv{fill:#f4cc78}'+
+    '.hband.vert{fill:#5ce0c8}';
+  document.head.append(st);
+
+  // 1. Horizontal layout: tinted bands, a dashed divider and two vertical labels.
+  // Tips are listed top to bottom in tree order, so invertebrates are above and vertebrates below.
+  function addDivider(){
+    const tips=visible.filter(n=>!activeChildren(n).length);
+    const flags=tips.map(n=>{const ds=descendants(n);return ds.filter(isVert).length*2>ds.length});
+    const split=flags.indexOf(true);
+    if(split<1||flags.slice(split).includes(false))return;       // not two clean groups: draw nothing
+    const g=$('rings');
+    const yb=(tips[split-1].y+tips[split].y)/2;
+    const top=tips[0].y-ROW*.6,bottom=tips[tips.length-1].y+ROW*.6;
+    const x0=-6000,w=16000,lx=-STEP*.8;
+    const label=(cls,text,yc)=>el('text',{class:'hband '+cls,x:lx,y:yc,transform:'rotate(-90 '+lx+' '+yc+')'},text);
+    g.append(
+      el('rect',{x:x0,y:top,width:w,height:yb-top,fill:'#f4cc78','fill-opacity':.05}),
+      el('rect',{x:x0,y:yb,width:w,height:bottom-yb,fill:'#5ce0c8','fill-opacity':.05}),
+      el('line',{x1:x0,x2:x0+w,y1:yb,y2:yb,stroke:'#edf4fa','stroke-opacity':.55,'stroke-width':1.5,'stroke-dasharray':'7 6','vector-effect':'non-scaling-stroke'}),
+      label('inv','INVERTEBRATES \u00B7 '+nInv,(top+yb)/2),
+      label('vert','VERTEBRATES \u00B7 '+nVert,(yb+bottom)/2)
+    );
+  }
+  const plainDraw=draw;
+  draw=function(){
+    const b=plainDraw.apply(this,arguments);
+    const horizontal=S.layout!=='radial';
+    canvas.classList.toggle('horiz',horizontal);   // moves the counter to the top corner
+    if(horizontal)addDivider();
+    return b;
+  };
+
+  // 2. Counter: "54 species" normally. The other numbers appear only when they differ.
+  const plainPaint=paint;
+  paint=function(){
+    plainPaint.apply(this,arguments);
+    const total=DATA.length;
+    const shown=visible.filter(n=>n.d).length;
+    const match=allNodes.filter(n=>n.d&&matchCategory(n.d)&&matchesQuery(n,S.query)).length;
+    $('stats').textContent=(match===total?total+' species':match+' of '+total+' species')+(shown<total?' \u00B7 '+shown+' visible':'');
+  };
+
+  draw();
+})();
 </script>
 </body>
 </html>
